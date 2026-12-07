@@ -6,29 +6,32 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="泰语词库">
-<meta name="theme-color" content="#4F46E5">
-<title>泰语听说词库 · 专属版</title>
+<meta name="apple-mobile-web-app-title" content="泰好学词库">
+<meta name="theme-color" content="#F7F3EB">
+<title>泰好学 · 专属泰语词库</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
-    --bg: #F5F7FB;
+    --bg: #F7F3EB;
     --card: #FFFFFF;
-    --text: #0F172A;
-    --sub: #64748B;
-    --muted: #94A3B8;
-    --border: #E2E8F0;
-    --primary: #4F46E5;
-    --primary-hover: #4338CA;
-    --primary-soft: #EEF2FF;
-    --green: #059669;
-    --green-soft: #ECFDF5;
-    --amber: #D97706;
-    --amber-soft: #FFFBEB;
-    --red: #DC2626;
-    --red-soft: #FEF2F2;
-    --radius: 14px;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --soft: #F5EFE4;
+    --soft-hover: #EDE4D3;
+    --text: #2C2623;
+    --sub: #7D7268;
+    --muted: #A3988E;
+    --border: #E8E0D2;
+    --terra: #C65A28;
+    --terra-dark: #AD4B1E;
+    --terra-soft: #FDF0E9;
+    --sage: #2D6A4F;
+    --sage-bg: #E6F0EC;
+    --sage-border: #C4DDD2;
+    --amber: #C97A16;
+    --amber-bg: #FDF4E3;
+    --red: #C83E37;
+    --red-bg: #FDECEC;
+    --radius: 18px;
+    --shadow: 0 3px 14px rgba(44, 38, 35, 0.05);
   }
   html, body {
     margin: 0; padding: 0;
@@ -37,492 +40,509 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-    padding-bottom: env(safe-area-inset-bottom, 20px);
   }
   button, input, select, textarea { font-family: inherit; }
-  button { cursor: pointer; border: none; background: none; }
+  button { cursor: pointer; border: none; background: none; color: inherit; }
 
   .err-banner {
-    display: none; background: var(--red-soft); color: var(--red);
-    border-bottom: 1px solid #FECACA; padding: 10px 14px; font-size: 13px;
+    display: none; background: var(--red-bg); color: var(--red);
+    border-bottom: 1px solid #F5C2C0; padding: 10px 14px; font-size: 13px;
   }
 
-  .app-shell {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 48px;
+  /* Sticky Top Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(247, 243, 235, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  }
+  .topbar-inner {
+    max-width: 960px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: var(--terra); color: #fff;
+    font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 17px; font-weight: 800; letter-spacing: -0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .top-link {
+    font-size: 13px; font-weight: 700; color: var(--terra);
+    padding: 6px 10px; border-radius: 999px; background: var(--terra-soft);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sync-chip {
+    font-size: 12.5px; font-weight: 700; color: var(--sub);
+    padding: 6px 10px; border-radius: 999px; background: var(--card);
+    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sync-chip.synced { color: var(--sage); background: var(--sage-bg); border-color: var(--sage-border); }
+  .sync-chip.syncing { color: var(--amber); background: var(--amber-bg); }
+  .sync-chip.error { color: var(--red); background: var(--red-bg); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+  /* Main Container */
+  .main-wrap {
+    max-width: 960px; margin: 0 auto;
+    padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Header Card */
-  .header-card {
+  /* Cards & Common Components */
+  .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 16px;
+    border-radius: 22px;
+    padding: 18px;
     box-shadow: var(--shadow);
     margin-bottom: 14px;
   }
-  .header-top {
+  .section-title {
+    font-size: 16px; font-weight: 800; color: var(--text);
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 11px; }
-  .brand-icon {
-    width: 44px; height: 44px; border-radius: 13px;
-    background: linear-gradient(135deg, #4F46E5, #6366F1);
-    color: #fff; font-weight: 800; font-size: 17px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-  }
-  .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
-  .brand-sub { font-size: 12.5px; color: var(--sub); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-
-  .sync-pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 11.5px; font-weight: 600;
-    padding: 2px 9px; border-radius: 999px;
-    background: #F1F5F9; color: var(--sub);
-    border: 1px solid var(--border);
-  }
-  .sync-pill.synced { background: var(--green-soft); color: var(--green); border-color: #A7F3D0; }
-  .sync-pill.syncing { background: var(--amber-soft); color: var(--amber); border-color: #FDE68A; }
-  .sync-pill.error { background: var(--red-soft); color: var(--red); border-color: #FECACA; }
-  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
-
-  .header-actions {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px;
-  }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    font-size: 13.5px; font-weight: 600;
-    padding: 8px 13px; border-radius: 11px;
-    transition: transform 0.08s ease, background 0.15s ease;
-    white-space: nowrap;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-soft { background: var(--primary-soft); color: var(--primary); }
-  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-outline:hover { background: #F8FAFC; }
-  .btn-danger { background: var(--red-soft); color: var(--red); }
-  .btn-green { background: var(--green); color: #fff; }
-
-  .speed-group {
-    display: inline-flex; background: #F1F5F9; border-radius: 11px; padding: 3px;
-    border: 1px solid var(--border); margin-left: auto;
-  }
-  .speed-btn {
-    font-size: 12.5px; font-weight: 600; color: var(--sub);
-    padding: 5px 9px; border-radius: 8px;
-  }
-  .speed-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-
-  .progress-wrap {
-    margin-top: 12px; background: #E2E8F0; height: 7px; border-radius: 999px; overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%; background: linear-gradient(90deg, #4F46E5, #10B981);
-    width: 0%; transition: width 0.3s ease; border-radius: 999px;
-  }
-
-  .mode-tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    background: #F1F5F9; padding: 4px; border-radius: 12px; margin-top: 12px;
-  }
-  .mode-tab {
-    padding: 9px 6px; font-size: 13.5px; font-weight: 700; color: var(--sub);
-    border-radius: 9px; text-align: center;
-  }
-  .mode-tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
-
-  /* Category Bar */
-  .cat-bar {
-    display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  }
-  .cat-bar::-webkit-scrollbar { display: none; }
-  .cat-pill {
-    flex-shrink: 0; font-size: 13px; font-weight: 600;
-    padding: 7px 12px; border-radius: 999px;
-    background: var(--card); color: var(--sub);
-    border: 1px solid var(--border);
-  }
-  .cat-pill.active {
-    background: var(--text); color: #fff; border-color: var(--text);
-  }
-  .cat-count { opacity: 0.75; font-size: 11.5px; margin-left: 3px; }
-
-  /* Filter Panel */
-  .filter-bar {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 12px; margin-bottom: 14px;
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .filter-row {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  }
-  .status-pill {
-    font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 9px;
-    background: #F1F5F9; color: var(--sub);
-  }
-  .status-pill.active { background: var(--primary); color: #fff; }
-  .match-count { font-size: 12.5px; color: var(--sub); margin-left: auto; font-weight: 600; }
-
-  .search-input {
-    width: 100%; padding: 10px 13px; font-size: 14px;
-    border: 1px solid var(--border); border-radius: 11px;
-    background: #F8FAFC; color: var(--text); outline: none;
-  }
-  .search-input:focus { border-color: var(--primary); background: #fff; }
-
-  .toggle-row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .toggle-chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 13px; font-weight: 600; color: var(--text);
-    padding: 6px 11px; border-radius: 10px;
-    border: 1px solid var(--border); background: #fff;
-  }
-  .toggle-chip.on { background: var(--primary-soft); border-color: #C7D2FE; color: var(--primary); }
-
-  /* Vocab Grid */
-  .vocab-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  @media (min-width: 680px) {
-    .vocab-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  }
-  @media (min-width: 1020px) {
-    .vocab-grid { grid-template-columns: repeat(3, 1fr); }
-  }
-
-  .word-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 13px 14px;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-    display: flex; flex-direction: column; gap: 8px;
-    transition: border-color 0.15s ease;
-  }
-  .word-card.is-mastered { border-color: #A7F3D0; background: #FAFFFD; }
-  .word-card.is-starred { border-left: 4px solid var(--amber); }
-
-  .word-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .word-cn-wrap { min-width: 0; flex: 1; }
-  .word-cn { font-size: 16.5px; font-weight: 800; color: var(--text); word-break: break-word; }
-  .word-cn.masked {
-    display: inline-block; background: #E2E8F0; color: transparent;
-    border-radius: 6px; padding: 0 6px; user-select: none; cursor: pointer;
-  }
-  .word-cn.masked.revealed { background: transparent; color: var(--text); padding: 0; }
-
-  .badge-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
-  .cat-tag { font-size: 11px; color: var(--sub); background: #F1F5F9; padding: 1px 7px; border-radius: 6px; }
-  .custom-tag { font-size: 11px; color: var(--primary); background: var(--primary-soft); padding: 1px 7px; border-radius: 6px; font-weight: 700; }
-
-  .speak-btn {
-    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-    background: var(--primary-soft); color: var(--primary);
-    font-size: 18px; display: flex; align-items: center; justify-content: center;
-  }
-  .speak-btn:active { background: var(--primary); color: #fff; transform: scale(0.95); }
-
-  .word-thai {
-    font-size: 20px; font-weight: 700; color: var(--primary);
-    letter-spacing: 0.2px; word-break: break-word;
-  }
-  .word-phonetic {
-    font-size: 14px; font-weight: 600; color: #334155;
-    background: #F8FAFC; border: 1px dashed #CBD5E1;
-    padding: 5px 9px; border-radius: 8px; word-break: break-word;
-  }
-  .word-phonetic.hidden-ph { display: none; }
-  .word-tip { font-size: 12px; color: var(--sub); line-height: 1.45; }
-
-  .word-foot {
-    display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px;
-    border-top: 1px solid #F1F5F9;
-  }
-  .mini-btn {
-    font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px;
-    background: #F8FAFC; color: var(--sub); border: 1px solid var(--border);
-  }
-  .mini-btn.mastered-on { background: var(--green-soft); color: var(--green); border-color: #A7F3D0; }
-  .mini-btn.starred-on { background: var(--amber-soft); color: var(--amber); border-color: #FDE68A; }
-  .mini-btn.del-btn { margin-left: auto; color: var(--red); border-color: #FECACA; background: #fff; }
-  .mini-btn.del-confirm { margin-left: auto; background: var(--red); color: #fff; border-color: var(--red); }
-
-  /* Flashcard Mode */
-  .fc-wrap { max-width: 580px; margin: 0 auto; }
-  .fc-toolbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     margin-bottom: 12px;
   }
-  .fc-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-    padding: 28px 22px; min-height: 290px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; cursor: pointer; position: relative;
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 14px; font-weight: 700;
+    padding: 11px 16px; border-radius: 14px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
   }
-  .fc-hint { position: absolute; top: 14px; left: 16px; font-size: 12px; color: var(--muted); font-weight: 600; }
-  .fc-idx { position: absolute; top: 14px; right: 16px; font-size: 12px; color: var(--sub); font-weight: 700; }
-  .fc-main { font-size: 28px; font-weight: 800; color: var(--text); margin: 12px 0 8px; word-break: break-word; }
-  .fc-sub { font-size: 16px; color: var(--sub); margin-bottom: 10px; }
-  .fc-thai { font-size: 30px; font-weight: 800; color: var(--primary); margin: 6px 0; }
-  .fc-ph {
-    font-size: 16px; font-weight: 700; color: #334155;
-    background: #F1F5F9; padding: 6px 14px; border-radius: 10px; margin: 6px 0;
+  .btn:active { transform: scale(0.97); }
+  .btn-terra { background: var(--terra); color: #fff; }
+  .btn-sage { background: var(--sage-bg); color: var(--sage); border: 1px solid var(--sage-border); }
+  .btn-sage-solid { background: var(--sage); color: #fff; }
+  .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+
+  /* Progress Bar */
+  .pbar {
+    height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden;
   }
-  .fc-tip { font-size: 13px; color: var(--sub); margin-top: 6px; max-width: 90%; }
-  .fc-tap-tip { font-size: 12.5px; color: var(--muted); margin-top: 18px; }
-  .fc-controls {
-    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-top: 14px;
+  .pbar-fill {
+    height: 100%; background: var(--terra); border-radius: 999px; transition: width 0.3s ease;
   }
-  .fc-nav {
+  .pbar-fill.sage { background: var(--sage); }
+
+  /* Dashboard (Tab 1: 学习) */
+  .goal-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .goal-big { font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--text); }
+  .goal-big span { font-size: 15px; font-weight: 600; color: var(--sub); margin-left: 3px; }
+  .streak-pill {
+    background: var(--terra-soft); color: var(--terra);
+    font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .dash-cta-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px;
+  }
+  .stat-trio {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .stat-tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px 8px; text-align: center; box-shadow: var(--shadow);
+  }
+  .stat-tile:active { transform: scale(0.98); }
+  .stat-val { font-size: 24px; font-weight: 800; line-height: 1.2; }
+  .stat-name { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 3px; }
+
+  .scene-row {
+    background: var(--soft); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 9px; cursor: pointer;
+  }
+  .scene-row:last-child { margin-bottom: 0; }
+  .scene-top {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 700; margin-bottom: 7px;
+  }
+  .scene-num { font-size: 12.5px; color: var(--sub); font-weight: 600; }
+
+  /* Tab 2: 单词 (Rich Word Card + Sentence Breakdown & List Mode) */
+  .search-box {
+    width: 100%; padding: 11px 15px; font-size: 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+    color: var(--text); outline: none; margin-bottom: 10px;
+  }
+  .search-box:focus { border-color: var(--terra); }
+
+  .pill-scroll {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .pill-scroll::-webkit-scrollbar { display: none; }
+  .pill-item {
+    flex-shrink: 0; font-size: 13px; font-weight: 700;
+    padding: 7px 13px; border-radius: 999px;
+    background: var(--card); color: var(--sub); border: 1px solid var(--border);
+  }
+  .pill-item.active {
+    background: var(--terra-soft); color: var(--terra); border-color: var(--terra);
+  }
+
+  .sub-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap; margin: 4px 0 12px;
+  }
+  .chip-toggle {
+    font-size: 12.5px; font-weight: 700; color: var(--sub);
+    background: var(--card); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 999px;
+  }
+  .chip-toggle.on { background: var(--terra-soft); color: var(--terra); border-color: #E8B59D; }
+
+  /* Featured Study Card (Matching IMG_4664) */
+  .study-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .study-card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .cat-chip {
+    font-size: 12px; font-weight: 700; color: var(--terra);
+    background: var(--terra-soft); padding: 4px 10px; border-radius: 999px;
+  }
+  .status-badge {
+    font-size: 12px; font-weight: 700; color: var(--sub);
+    padding: 4px 10px; border-radius: 999px; background: var(--soft);
+  }
+  .status-badge.mastered { color: var(--sage); background: var(--sage-bg); }
+  .status-badge.fuzzy { color: var(--amber); background: var(--amber-bg); }
+
+  .thai-hero-box {
+    background: var(--sage-bg); border: 1px solid var(--sage-border);
+    border-radius: 18px; padding: 22px 16px; text-align: center;
+    cursor: pointer; margin-bottom: 14px;
+  }
+  .thai-hero-box:active { transform: scale(0.99); }
+  .thai-hero-text {
+    font-size: 32px; font-weight: 800; color: var(--sage);
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    word-break: break-word;
+  }
+  .hero-ph {
+    text-align: center; font-size: 16px; font-weight: 700; color: var(--sub);
+    margin-bottom: 4px;
+  }
+  .hero-cn {
+    text-align: center; font-size: 22px; font-weight: 800; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .hero-tip {
+    text-align: center; font-size: 12.5px; color: var(--sub);
+    background: var(--soft); padding: 6px 12px; border-radius: 10px; margin-bottom: 14px;
+  }
+
+  /* Example Sentence Box with Clickable Word Breakdown */
+  .example-box {
+    background: var(--soft); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-top: 10px;
+  }
+  .example-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 10px;
+  }
+  .token-wrap {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+  }
+  .token-chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 11px; padding: 6px 10px; text-align: center;
+    cursor: pointer; transition: border-color 0.12s ease, transform 0.08s ease;
+  }
+  .token-chip:active { transform: scale(0.95); border-color: var(--terra); }
+  .token-chip.selected { border-color: var(--terra); background: var(--terra-soft); }
+  .tk-th { font-size: 15.5px; font-weight: 800; color: var(--text); display: block; }
+  .tk-ph { font-size: 11.5px; font-weight: 600; color: var(--sub); display: block; }
+  .tk-cn { font-size: 11px; font-weight: 700; color: var(--terra); display: block; margin-top: 1px; }
+  .example-cn {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+
+  .card-action-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;
+  }
+  .card-nav-bar {
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
   }
 
-  /* Quiz Mode */
-  .quiz-wrap { max-width: 580px; margin: 0 auto; }
-  .quiz-stats {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+  /* Compact List Grid */
+  .list-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
   }
-  .stat-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 6px; text-align: center;
+  @media (min-width: 680px) {
+    .list-grid { grid-template-columns: repeat(2, 1fr); }
   }
-  .stat-num { font-size: 18px; font-weight: 800; color: var(--text); }
-  .stat-lbl { font-size: 11.5px; color: var(--sub); }
-  .quiz-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-    padding: 22px 18px; text-align: center; box-shadow: var(--shadow);
+  .mini-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 13px 14px; box-shadow: var(--shadow);
   }
-  .quiz-play-big {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, #4F46E5, #6366F1); color: #fff;
-    font-size: 30px; margin: 8px auto 12px;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
-  }
-  .quiz-play-big:active { transform: scale(0.95); }
-  .quiz-options { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 16px; }
-  .quiz-opt {
-    padding: 13px 14px; border-radius: 12px; font-size: 15px; font-weight: 700;
-    border: 1.5px solid var(--border); background: #fff; color: var(--text);
-    text-align: left; display: flex; align-items: center; justify-content: space-between;
-  }
-  .quiz-opt.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
-  .quiz-opt.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
 
-  /* Empty State */
-  .empty-box {
-    background: var(--card); border: 1px dashed var(--border); border-radius: var(--radius);
-    padding: 36px 16px; text-align: center; color: var(--sub); font-size: 14px;
+  /* Tab 3: 练习 (Quiz & Sentence Builder) */
+  .seg-tabs {
+    display: inline-flex; background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap;
   }
+  .seg-btn {
+    font-size: 12.5px; font-weight: 700; color: var(--sub);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .seg-btn.active { background: var(--terra); color: #fff; }
+
+  .big-speaker-circle {
+    width: 82px; height: 82px; border-radius: 50%;
+    background: var(--sage-bg); color: var(--sage); border: 2px solid var(--sage-border);
+    font-size: 34px; margin: 14px auto 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .big-speaker-circle:active { transform: scale(0.95); }
+
+  .quiz-opt-btn {
+    width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 9px;
+    background: var(--soft); border: 1.5px solid var(--border); border-radius: 14px;
+    font-size: 15px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .quiz-opt-btn.correct { background: var(--sage-bg); border-color: var(--sage); color: var(--sage); }
+  .quiz-opt-btn.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+  /* Sentence Builder Slots */
+  .answer-slot {
+    min-height: 64px; background: var(--soft); border: 1.5px dashed #CFC4B2;
+    border-radius: 16px; padding: 10px; margin: 12px 0;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .bank-pool {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0;
+  }
+  .tile-btn {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 8px 13px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+  }
+  .tile-btn.placed { background: var(--terra-soft); border-color: var(--terra); }
+  .tile-btn.used { opacity: 0.35; pointer-events: none; }
+
+  /* Tab 4: 读音 */
+  .tone-row {
+    background: var(--soft); border: 1px solid var(--border); border-radius: 15px;
+    padding: 13px 15px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    cursor: pointer;
+  }
+  .tone-row:active { transform: scale(0.99); }
+  .tone-title { font-size: 14.5px; font-weight: 800; color: var(--terra); }
+  .tone-desc { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+  .tone-right { text-align: right; flex-shrink: 0; }
+  .tone-thai { font-size: 22px; font-weight: 800; color: var(--sage); }
+  .tone-mean { font-size: 12px; color: var(--sub); font-weight: 600; }
+
+  .particle-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .particle-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .particle-card {
+    background: var(--soft); border: 1px solid var(--border); border-radius: 15px;
+    padding: 13px; cursor: pointer;
+  }
+
+  /* Tab 5: 对话 */
+  .dlg-line {
+    background: var(--soft); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 13px 15px; margin-bottom: 10px; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dlg-line.speaking {
+    border-color: var(--terra); background: var(--terra-soft);
+  }
+  .role-badge {
+    display: inline-block; font-size: 11.5px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+    background: var(--sage-bg); color: var(--sage);
+  }
+  .role-badge.me { background: var(--terra-soft); color: var(--terra); }
+
+  /* Fixed Bottom Tab Bar */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav-inner {
+    max-width: 720px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 2px; border-radius: 12px; color: var(--sub);
+    font-size: 11px; font-weight: 700; gap: 2px;
+  }
+  .nav-btn.active { color: var(--terra); }
+  .nav-ico { font-size: 19px; line-height: 1.1; }
 
   /* Modal */
   .modal-mask {
     display: none; position: fixed; inset: 0; z-index: 100;
-    background: rgba(15, 23, 42, 0.5);
-    align-items: flex-end; justify-content: center;
-    padding: 12px;
+    background: rgba(44, 38, 35, 0.48);
+    align-items: flex-end; justify-content: center; padding: 12px;
   }
-  @media (min-width: 640px) {
-    .modal-mask { align-items: center; }
-  }
+  @media (min-width: 640px) { .modal-mask { align-items: center; } }
   .modal-mask.open { display: flex; }
   .modal-box {
-    background: #fff; width: 100%; max-width: 500px; max-height: 90vh;
-    overflow-y: auto; border-radius: 20px; padding: 18px;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    background: var(--card); width: 100%; max-width: 500px; max-height: 88vh;
+    overflow-y: auto; border-radius: 24px; padding: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 50px rgba(44, 38, 35, 0.25);
   }
   .modal-head {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
-  }
-  .modal-title { font-size: 17px; font-weight: 800; }
-  .close-btn {
-    width: 32px; height: 32px; border-radius: 50%; background: #F1F5F9;
-    color: var(--sub); font-size: 18px; font-weight: 700;
+    padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
   }
   .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
   .field input, .field select, .field textarea {
     width: 100%; padding: 10px 12px; font-size: 14px;
-    border: 1px solid var(--border); border-radius: 10px; background: #F8FAFC; color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px; background: var(--soft); color: var(--text);
     outline: none;
   }
-  .field input:focus, .field select:focus { border-color: var(--primary); background: #fff; }
+  .field input:focus, .field select:focus { border-color: var(--terra); background: #fff; }
   .field-row { display: flex; gap: 8px; }
   .field-row input { flex: 1; }
-  .help-note {
-    font-size: 12px; color: var(--sub); background: #F8FAFC;
-    border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; line-height: 1.55;
-  }
-  .section-divider {
-    font-size: 13px; font-weight: 800; color: var(--primary);
-    margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid var(--border);
-  }
 
-  /* Toast */
   .toast {
-    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%) translateY(20px);
-    background: #0F172A; color: #fff; font-size: 13.5px; font-weight: 600;
-    padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
+    position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(16px);
+    background: #2C2623; color: #fff; font-size: 13px; font-weight: 700;
+    padding: 9px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease; z-index: 200;
-    max-width: 90vw; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    max-width: 90vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <div id="errBanner" class="err-banner"></div>
 
-<div class="app-shell" id="appRoot">
-  <!-- Header -->
-  <div class="header-card">
-    <div class="header-top">
-      <div class="brand">
-        <div class="brand-icon">ไทย</div>
-        <div>
-          <div class="brand-title">泰语听说词库</div>
-          <div class="brand-sub">
-            <span id="statSummary">已掌握 0 / 286 · 重点 0</span>
-            <button type="button" class="sync-pill" id="syncStatusPill" data-action="open-settings">
-              <span class="sync-dot"></span>
-              <span id="syncStatusText">本地已保存</span>
-            </button>
-          </div>
-        </div>
-      </div>
+<!-- Top Header -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-wrap">
+      <div class="brand-badge">ไทย</div>
+      <div class="brand-name">泰好学 · 专属泰语词库</div>
     </div>
-
-    <div class="header-actions">
-      <button type="button" class="btn btn-primary" data-action="open-add">+ 添加新词 (AI翻译)</button>
-      <button type="button" class="btn btn-outline" data-action="open-settings">⚙️ 设置 / 同步</button>
-      <div class="speed-group" id="speedGroup">
-        <button type="button" class="speed-btn" data-action="set-speed" data-speed="0.65">0.65x</button>
-        <button type="button" class="speed-btn" data-action="set-speed" data-speed="0.85">0.85x</button>
-        <button type="button" class="speed-btn active" data-action="set-speed" data-speed="1">1.0x</button>
-      </div>
-    </div>
-
-    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
-
-    <div class="mode-tabs" id="modeTabs">
-      <button type="button" class="mode-tab active" data-action="set-mode" data-mode="list">词表跟读</button>
-      <button type="button" class="mode-tab" data-action="set-mode" data-mode="flashcard">闪卡自测</button>
-      <button type="button" class="mode-tab" data-action="set-mode" data-mode="quiz">听音辨义</button>
+    <div class="top-actions">
+      <button type="button" class="top-link" data-action="checkin" id="topCheckinBtn">打卡</button>
+      <button type="button" class="sync-chip" id="syncPill" data-action="goto-tab" data-tab="me">
+        <span class="dot"></span>
+        <span id="syncText">本地已存</span>
+      </button>
     </div>
   </div>
+</header>
 
-  <!-- Category Bar -->
-  <div class="cat-bar" id="catBar"></div>
+<!-- Main Content -->
+<main class="main-wrap" id="appMain"></main>
 
-  <!-- Dynamic Content Container -->
-  <div id="mainContent"></div>
-</div>
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner" id="bottomNav">
+    <button type="button" class="nav-btn active" data-action="goto-tab" data-tab="study">
+      <span class="nav-ico">📖</span><span>学习</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="goto-tab" data-tab="words">
+      <span class="nav-ico">🗂️</span><span>单词</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="goto-tab" data-tab="practice">
+      <span class="nav-ico">🎯</span><span>练习</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="goto-tab" data-tab="tones">
+      <span class="nav-ico">🗣️</span><span>读音</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="goto-tab" data-tab="dialogue">
+      <span class="nav-ico">💬</span><span>对话</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="goto-tab" data-tab="me">
+      <span class="nav-ico">👤</span><span>我的</span>
+    </button>
+  </div>
+</nav>
 
 <!-- Add Word Modal -->
 <div class="modal-mask" id="addModal">
   <div class="modal-box">
     <div class="modal-head">
-      <div class="modal-title">+ 添加新词（自动翻译 + 朗读）</div>
-      <button type="button" class="close-btn" data-action="close-modal">×</button>
+      <div style="font-size:16.5px;font-weight:800;">+ 添加新词（AI翻译 + 自动造句）</div>
+      <button type="button" style="font-size:20px;font-weight:700;padding:2px 8px;" data-action="close-modal">×</button>
     </div>
-
     <div class="field">
       <label>中文词条 / 句子 *</label>
       <div class="field-row">
         <input type="text" id="addCn" placeholder="例如：买单、不要辣、洗手间在哪里">
-        <button type="button" class="btn btn-primary" id="aiTransBtn" data-action="ai-translate">✨ AI翻译</button>
+        <button type="button" class="btn btn-terra btn-sm" id="aiTransBtn" data-action="ai-translate">✨ AI翻译</button>
       </div>
     </div>
-
-    <div id="aiTransMsg" style="font-size:12px;color:#4F46E5;margin:-6px 0 10px;min-height:16px;"></div>
-
+    <div id="aiTransMsg" style="font-size:12px;color:var(--sage);margin:-6px 0 10px;min-height:16px;"></div>
     <div class="field">
-      <label>泰文 *（用于标准发音）</label>
+      <label>泰文 *（点击右侧试听发音）</label>
       <div class="field-row">
-        <input type="text" id="addThai" placeholder="点击右侧 AI翻译 自动生成，或手动输入">
-        <button type="button" class="btn btn-soft" data-action="preview-audio">🔊 试听</button>
+        <input type="text" id="addThai" placeholder="点击 AI翻译 自动生成，或手动输入">
+        <button type="button" class="btn btn-sage btn-sm" data-action="preview-audio">🔊 试听</button>
       </div>
     </div>
-
     <div class="field">
       <label>个人谐音 / 读音笔记</label>
-      <input type="text" id="addPhonetic" placeholder="例如：切克宾 / chék bin（可自由修改）">
+      <input type="text" id="addPhonetic" placeholder="例如：切克宾 / chék bin">
     </div>
-
     <div class="field">
       <label>所属分类</label>
       <select id="addCat"></select>
     </div>
-
     <div class="field">
       <label>口语小提示（选填）</label>
       <input type="text" id="addTip" placeholder="例如：餐厅结账高频表达">
     </div>
-
     <div style="display:flex;gap:8px;margin-top:14px;">
-      <button type="button" class="btn btn-outline" style="flex:1;" data-action="save-word-continue">保存并继续加</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" data-action="save-word">保存词条</button>
+      <button type="button" class="btn btn-soft" style="flex:1;" data-action="save-word-more">保存并继续</button>
+      <button type="button" class="btn btn-terra" style="flex:1;" data-action="save-word">保存词条</button>
     </div>
   </div>
 </div>
 
-<!-- Settings / Sync / Backup Modal -->
-<div class="modal-mask" id="settingsModal">
+<!-- AI Custom Dialogue Modal -->
+<div class="modal-mask" id="dlgModal">
   <div class="modal-box">
     <div class="modal-head">
-      <div class="modal-title">⚙️ 设置、AI 翻译与双端同步</div>
-      <button type="button" class="close-btn" data-action="close-modal">×</button>
+      <div style="font-size:16.5px;font-weight:800;">✨ AI 生成曼谷实战对话</div>
+      <button type="button" style="font-size:20px;font-weight:700;padding:2px 8px;" data-action="close-modal">×</button>
     </div>
-
     <div class="field">
-      <label>🔊 泰语朗读引擎</label>
-      <select id="setAudioMode">
-        <option value="auto">自动（优先系统泰语语音，缺包自动切在线）</option>
-        <option value="speech">仅使用设备系统语音（离线可用）</option>
-        <option value="online">始终使用在线标准泰语语音</option>
-      </select>
+      <label>输入你想练习的曼谷生活场景</label>
+      <input type="text" id="dlgTopicInput" placeholder="例如：去理发店剪头发、健身房办卡、买水果">
     </div>
-
-    <div class="section-divider">✨ AI 翻译增强（可选）</div>
-    <div class="field">
-      <label>Gemini API Key（不填也可直接用内置免费翻译）</label>
-      <input type="password" id="setGeminiKey" placeholder="粘贴你的 Gemini API Key（AIza...）">
+    <div style="font-size:12px;color:var(--sub);margin-bottom:12px;">
+      需要你在「我的」页面填好免费 Gemini API Key，将自动生成 4～5 句带中文谐音的曼谷日常对话。
     </div>
-    <div class="help-note">
-      • <b>不填 Key</b>：点击「AI翻译」已可直接使用免费翻译 + 读音标注重组，开箱即用。<br>
-      • <b>填入免费 Gemini Key</b>：升级为地道曼谷口语 + 中文习惯谐音 + 实用小提示（可在 Google AI Studio 免费领取）。
-    </div>
-
-    <div class="section-divider">☁️ iPhone ↔ iPad 自动云端同步（GitHub Gist）</div>
-    <div class="field">
-      <label>GitHub Personal Access Token（仅需勾选 gist 权限）</label>
-      <input type="password" id="setGhToken" placeholder="ghp_...（手机和 iPad 填同一个即可自动同步）">
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" data-action="save-settings">保存设置并立即同步</button>
-      <button type="button" class="btn btn-outline" data-action="manual-sync">立即同步</button>
-    </div>
-    <div class="help-note">
-      在 GitHub 设置 → Developer settings → Personal access tokens (classic) 生成一个只勾选 <b>gist</b> 的 Token，粘贴到手机和 iPad 同一处保存，以后新增单词、已掌握、重点都会自动双向合并同步。
-    </div>
-
-    <div class="section-divider">💾 本地数据备份与导出</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-outline" style="flex:1;" data-action="export-json">导出 JSON 备份</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" data-action="trigger-import">导入 JSON 恢复</button>
-      <button type="button" class="btn btn-soft" style="width:100%;" data-action="copy-custom">一键复制自定义新增词条</button>
-    </div>
-    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+    <button type="button" class="btn btn-terra" style="width:100%;" id="genDlgBtn" data-action="run-gen-dialogue">立即生成场景对话</button>
   </div>
 </div>
 
@@ -540,13 +560,19 @@
     }
   };
 
-  // --- Built-in Data (286 verified words, exact user Chinese & phonetics) ---
-  var CATEGORIES = [{"id": 1, "name": "一、衣服、尺码与购物"}, {"id": 2, "name": "二、时间、时段与星期"}, {"id": 3, "name": "三、食物、点餐与烹饪"}, {"id": 4, "name": "四、出行、移动与地点"}, {"id": 5, "name": "五、方位、外貌与天气状态"}, {"id": 6, "name": "六、人称、称呼与社交情感"}, {"id": 7, "name": "七、感受、意愿与常用回应"}, {"id": 8, "name": "八、疑问词、指示词与连词虚词"}, {"id": 9, "name": "九、日常动作、居家与学习工作"}, {"id": 10, "name": "十、数码、电子与网络操作"}, {"id": 11, "name": "十一、自定义新增"}];
+  // --- Built-in Verified Data (286 user words + sentences + drills + tones + dialogues) ---
+  var CATEGORIES = [{"id": 1, "name": "一、衣服、尺码与购物", "short": "衣服购物", "icon": "👕"}, {"id": 2, "name": "二、时间、时段与星期", "short": "时间星期", "icon": "🕒"}, {"id": 3, "name": "三、食物、点餐与烹饪", "short": "饮食点餐", "icon": "🍜"}, {"id": 4, "name": "四、出行、移动与地点", "short": "出行交通", "icon": "🚕"}, {"id": 5, "name": "五、方位、外貌与天气状态", "short": "方位状态", "icon": "🧭"}, {"id": 6, "name": "六、人称、称呼与社交情感", "short": "人称社交", "icon": "💬"}, {"id": 7, "name": "七、感受、意愿与常用回应", "short": "感受回应", "icon": "💡"}, {"id": 8, "name": "八、疑问词、指示词与连词虚词", "short": "疑问虚词", "icon": "❓"}, {"id": 9, "name": "九、日常动作、居家与学习工作", "short": "日常动作", "icon": "🏠"}, {"id": 10, "name": "十、数码、电子与网络操作", "short": "数码网络", "icon": "📱"}, {"id": 11, "name": "十一、自定义新增", "short": "自定义词", "icon": "✨"}];
   var BASE_VOCAB = [{"id": 1, "catId": 1, "cn": "帽子", "phonetic": "木哇-", "thai": "หมวก"}, {"id": 2, "catId": 1, "cn": "衣服", "phonetic": "sì a", "thai": "เสื้อ"}, {"id": 3, "catId": 1, "cn": "裤子", "phonetic": "刚 -根", "thai": "กางเกง"}, {"id": 4, "catId": 1, "cn": "鞋子", "phonetic": "rōng táo", "thai": "รองเท้า"}, {"id": 5, "catId": 1, "cn": "这件", "phonetic": "剁 尼", "thai": "ตัวนี้", "tip": "量词 ตัว 用于衣服/裤子"}, {"id": 6, "catId": 1, "cn": "新的", "phonetic": "买", "thai": "ใหม่"}, {"id": 7, "catId": 1, "cn": "穿", "phonetic": "sai", "thai": "ใส่", "tip": "也用于戴帽子、穿鞋"}, {"id": 8, "catId": 1, "cn": "可以试一下吗", "phonetic": "lǒng dai mai", "thai": "ลองได้ไหม"}, {"id": 9, "catId": 1, "cn": "太小了", "phonetic": "ka 拜", "thai": "คับไป", "tip": "指衣服鞋子太紧/太小"}, {"id": 10, "catId": 1, "cn": "太大了", "phonetic": "luan 拜", "thai": "หลวมไป", "tip": "指衣服太宽松/太大"}, {"id": 11, "catId": 1, "cn": "小码", "phonetic": "saí lei", "thai": "ไซส์เล็ก"}, {"id": 12, "catId": 1, "cn": "大码", "phonetic": "saí yaei", "thai": "ไซส์ใหญ่"}, {"id": 13, "catId": 1, "cn": "刚刚好", "phonetic": "破 第 le a", "thai": "พอดีเลย"}, {"id": 14, "catId": 1, "cn": "价格", "phonetic": "拉 咖", "thai": "ราคา"}, {"id": 15, "catId": 1, "cn": "打折", "phonetic": "lò 拉 咖", "thai": "ลดราคา"}, {"id": 16, "catId": 1, "cn": "付钱", "phonetic": "zaī ēng", "thai": "จ่ายเงิน"}, {"id": 17, "catId": 1, "cn": "买东西", "phonetic": "sí kǒn", "thai": "ซื้อของ"}, {"id": 18, "catId": 1, "cn": "市场；夜市", "phonetic": "搭拉", "thai": "ตลาด"}, {"id": 19, "catId": 1, "cn": "商场", "phonetic": "内 hàng", "thai": "ในห้าง", "tip": "ห้าง 为商场，ในห้าง 为商场里"}, {"id": 20, "catId": 2, "cn": "今天星期几", "phonetic": "万尼 万阿莱", "thai": "วันนี้วันอะไร"}, {"id": 21, "catId": 2, "cn": "星期一", "phonetic": "万詹", "thai": "วันจันทร์"}, {"id": 22, "catId": 2, "cn": "星期二", "phonetic": "万 ang 康", "thai": "วันอังคาร"}, {"id": 23, "catId": 2, "cn": "星期三", "phonetic": "万 pú", "thai": "วันพุธ"}, {"id": 24, "catId": 2, "cn": "星期四", "phonetic": "万 pà勒哈", "thai": "วันพฤหัสบดี", "tip": "口语常简称 วันพฤหัส"}, {"id": 25, "catId": 2, "cn": "星期五", "phonetic": "万素-", "thai": "วันศุกร์"}, {"id": 26, "catId": 2, "cn": "星期六", "phonetic": "万扫", "thai": "วันเสาร์"}, {"id": 27, "catId": 2, "cn": "星期日", "phonetic": "万阿提", "thai": "วันอาทิตย์"}, {"id": 28, "catId": 2, "cn": "休息日", "phonetic": "万 yǒ ngan", "thai": "วันหยุดงาน"}, {"id": 29, "catId": 2, "cn": "将来有一天", "phonetic": "万娜", "thai": "วันหน้า"}, {"id": 30, "catId": 2, "cn": "今后", "phonetic": "万狼", "thai": "วันหลัง", "tip": "常用于改天/以后"}, {"id": 31, "catId": 2, "cn": "去年", "phonetic": "比替留～", "thai": "ปีที่แล้ว"}, {"id": 32, "catId": 2, "cn": "今年", "phonetic": "比 尼", "thai": "ปีนี้"}, {"id": 33, "catId": 2, "cn": "明年", "phonetic": "比 纳", "thai": "ปีหน้า"}, {"id": 34, "catId": 2, "cn": "新年", "phonetic": "比 maī", "thai": "ปีใหม่"}, {"id": 35, "catId": 2, "cn": "每天", "phonetic": "-to 湾", "thai": "ทุกวัน"}, {"id": 36, "catId": 2, "cn": "几天", "phonetic": "gi 湾", "thai": "กี่วัน"}, {"id": 37, "catId": 2, "cn": "最近", "phonetic": "创尼", "thai": "ช่วงนี้"}, {"id": 38, "catId": 2, "cn": "早上", "phonetic": "潮尼", "thai": "เช้านี้", "tip": "เช้านี้ 为今早；单指早上为 เช้า"}, {"id": 39, "catId": 2, "cn": "中午", "phonetic": "teamg 尼", "thai": "เที่ยงนี้", "tip": "เที่ยงนี้ 为今天中午；单指中午为 เที่ยง"}, {"id": 40, "catId": 2, "cn": "下午", "phonetic": "baǐ mo", "thai": "บ่ายโมง", "tip": "บ่ายโมง 为下午1点；泛指下午为 ตอนบ่าย"}, {"id": 41, "catId": 2, "cn": "晚上", "phonetic": "烟尼", "thai": "เย็นนี้", "tip": "เย็นนี้ 为今晚/傍晚；单指傍晚为 เย็น"}, {"id": 42, "catId": 2, "cn": "现在", "phonetic": "东 尼", "thai": "ตอนนี้"}, {"id": 43, "catId": 2, "cn": "几点", "phonetic": "geī mo", "thai": "กี่โมง"}, {"id": 44, "catId": 2, "cn": "什么时候", "phonetic": "冬 nai", "thai": "ตอนไหน"}, {"id": 45, "catId": 2, "cn": "时候", "phonetic": "Meụ̂xrị (说清楚时间)", "thai": "เมื่อไหร่", "tip": "用于问具体什么时候"}, {"id": 46, "catId": 2, "cn": "时候", "phonetic": "东 nai (正在 ing)", "thai": "ตอนไหน"}, {"id": 47, "catId": 2, "cn": "这次", "phonetic": "康 尼", "thai": "ครั้งนี้"}, {"id": 48, "catId": 2, "cn": "下次", "phonetic": "康 娜～", "thai": "ครั้งหน้า"}, {"id": 49, "catId": 2, "cn": "久", "phonetic": "-nan 嗯", "thai": "นาน"}, {"id": 50, "catId": 2, "cn": "分钟", "phonetic": "呐 替", "thai": "นาที"}, {"id": 51, "catId": 2, "cn": "小时", "phonetic": "chuò 摸", "thai": "ชั่วโมง"}, {"id": 52, "catId": 2, "cn": "正在", "phonetic": "肛 m -lang", "thai": "กำลัง", "tip": "放动词前表示正在做"}, {"id": 53, "catId": 2, "cn": "正在", "phonetic": "yǒ", "thai": "อยู่", "tip": "放句尾表示正在进行中"}, {"id": 54, "catId": 2, "cn": "正在学，读", "phonetic": "liāng yo", "thai": "เรียนอยู่"}, {"id": 55, "catId": 2, "cn": "会 (未来)", "phonetic": "za", "thai": "จะ", "tip": "表示将要/会"}, {"id": 56, "catId": 2, "cn": "不会", "phonetic": "za mai", "thai": "จะไม่", "tip": "表示将不会"}, {"id": 57, "catId": 2, "cn": "有空", "phonetic": "旺旺", "thai": "ว่างๆ", "tip": "ว่าง 为有空，叠词语气更轻松"}, {"id": 58, "catId": 2, "cn": "有空吗？", "phonetic": "旺 mai", "thai": "ว่างไหม"}, {"id": 59, "catId": 3, "cn": "鱿鱼", "phonetic": "ba mē", "thai": "ปลาหมึก"}, {"id": 60, "catId": 3, "cn": "鱼肉", "phonetic": "bu 啦～", "thai": "ปลา"}, {"id": 61, "catId": 3, "cn": "虾", "phonetic": "共", "thai": "กุ้ง"}, {"id": 62, "catId": 3, "cn": "肉沫", "phonetic": "sa", "thai": "สับ", "tip": "剁碎/肉末，如猪肉末 หมูสับ"}, {"id": 63, "catId": 3, "cn": "鸡蛋通用名", "phonetic": "凯 gai", "thai": "ไข่ไก่"}, {"id": 64, "catId": 3, "cn": "滑蛋", "phonetic": "凯困", "thai": "ไข่ข้น"}, {"id": 65, "catId": 3, "cn": "炒鸡蛋", "phonetic": "凯交", "thai": "ไข่เจียว", "tip": "泰式油煎蓬松蛋饼"}, {"id": 66, "catId": 3, "cn": "煎蛋", "phonetic": "凯 刀", "thai": "ไข่ดาว", "tip": "荷包蛋/太阳蛋"}, {"id": 67, "catId": 3, "cn": "水煮蛋", "phonetic": "凯 动", "thai": "ไข่ต้ม"}, {"id": 68, "catId": 3, "cn": "蔬菜统称", "phonetic": "啪", "thai": "ผัก"}, {"id": 69, "catId": 3, "cn": "胡萝卜", "phonetic": "拆桃～", "thai": "ไชเท้า", "tip": "注：ไชเท้า 常指白萝卜，胡萝卜多叫 แครอท"}, {"id": 70, "catId": 3, "cn": "饺子", "phonetic": "gíao～", "thai": "เกี๊ยว", "tip": "泛指饺子、馄饨"}, {"id": 71, "catId": 3, "cn": "清汤", "phonetic": "苏 南 sai", "thai": "ซุปน้ำใส"}, {"id": 72, "catId": 3, "cn": "菜的统称", "phonetic": "啊韩", "thai": "อาหาร"}, {"id": 73, "catId": 3, "cn": "水", "phonetic": "拿 m", "thai": "น้ำ"}, {"id": 74, "catId": 3, "cn": "烤", "phonetic": "样", "thai": "ย่าง"}, {"id": 75, "catId": 3, "cn": "炸", "phonetic": "套～", "thai": "ทอด"}, {"id": 76, "catId": 3, "cn": "炒", "phonetic": "pad 怕", "thai": "ผัด"}, {"id": 77, "catId": 3, "cn": "早餐", "phonetic": "靠潮", "thai": "ข้าวเช้า"}, {"id": 78, "catId": 3, "cn": "午饭", "phonetic": "靠 teang", "thai": "ข้าวเที่ยง"}, {"id": 79, "catId": 3, "cn": "晚饭", "phonetic": "靠烟", "thai": "ข้าวเย็น"}, {"id": 80, "catId": 3, "cn": "饿", "phonetic": "q～", "thai": "หิว"}, {"id": 81, "catId": 3, "cn": "很香", "phonetic": "红 ma～", "thai": "หอมมาก"}, {"id": 82, "catId": 3, "cn": "不放", "phonetic": "没 sai", "thai": "ไม่ใส่", "tip": "点餐常用，如不放香菜 ไม่ใส่ผักชี"}, {"id": 83, "catId": 3, "cn": "回家；打包", "phonetic": "嘎半", "thai": "กลับบ้าน", "tip": "点餐说 กลับบ้าน 即打包带走"}, {"id": 84, "catId": 4, "cn": "坐", "phonetic": "浪", "thai": "นั่ง"}, {"id": 85, "catId": 4, "cn": "请坐", "phonetic": "chēn 浪", "thai": "เชิญนั่ง"}, {"id": 86, "catId": 4, "cn": "坐吧", "phonetic": "浪 le 诶", "thai": "นั่งเลย"}, {"id": 87, "catId": 4, "cn": "座位", "phonetic": "批浪", "thai": "ที่นั่ง"}, {"id": 88, "catId": 4, "cn": "坐那里", "phonetic": "浪替 lai", "thai": "นั่งที่นั่น", "tip": "注：坐那里 นั่งที่นั่น；坐哪里 นั่งที่ไหน"}, {"id": 89, "catId": 4, "cn": "坐车", "phonetic": "nang ró", "thai": "นั่งรถ"}, {"id": 90, "catId": 4, "cn": "坐船", "phonetic": "浪 le 啊", "thai": "นั่งเรือ"}, {"id": 91, "catId": 4, "cn": "坐飞机", "phonetic": "浪 keang hà宾", "thai": "นั่งเครื่องบิน"}, {"id": 92, "catId": 4, "cn": "去；走", "phonetic": "拜", "thai": "ไป"}, {"id": 93, "catId": 4, "cn": "来", "phonetic": "妈", "thai": "มา"}, {"id": 94, "catId": 4, "cn": "来自", "phonetic": "妈 咋", "thai": "มาจาก"}, {"id": 95, "catId": 4, "cn": "回来", "phonetic": "ga ma～", "thai": "กลับมา"}, {"id": 96, "catId": 4, "cn": "回去", "phonetic": "ga bai", "thai": "กลับไป"}, {"id": 97, "catId": 4, "cn": "进", "phonetic": "靠", "thai": "เข้า"}, {"id": 98, "catId": 4, "cn": "出", "phonetic": "噢", "thai": "ออก"}, {"id": 99, "catId": 4, "cn": "出", "phonetic": "奥", "thai": "ออก"}, {"id": 100, "catId": 4, "cn": "出来", "phonetic": "奥ke", "thai": "ออกมา", "tip": "ออก 为出，ออกมา 为出来"}, {"id": 101, "catId": 4, "cn": "出去", "phonetic": "奥拜", "thai": "ออกไป"}, {"id": 102, "catId": 4, "cn": "停", "phonetic": "you", "thai": "หยุด"}, {"id": 103, "catId": 4, "cn": "在", "phonetic": "替", "thai": "ที่", "tip": "表地点“在某处”，如 ที่นี่"}, {"id": 104, "catId": 4, "cn": "到了", "phonetic": "těng liu～", "thai": "ถึงแล้ว"}, {"id": 105, "catId": 4, "cn": "远吗", "phonetic": "gai maí", "thai": "ไกลไหม"}, {"id": 106, "catId": 4, "cn": "哪里下", "phonetic": "lon ti lai", "thai": "ลงที่ไหน"}, {"id": 107, "catId": 4, "cn": "去哪", "phonetic": "bai lai", "thai": "ไปไหน"}, {"id": 108, "catId": 4, "cn": "在哪里", "phonetic": "哟 ti 来", "thai": "อยู่ที่ไหน"}, {"id": 109, "catId": 4, "cn": "你要去哪", "phonetic": "kun za拜 nai", "thai": "คุณจะไปไหน"}, {"id": 110, "catId": 4, "cn": "你去哪了？", "phonetic": "坤拜 nai 吗～？", "thai": "คุณไปไหนมา"}, {"id": 111, "catId": 4, "cn": "去干嘛", "phonetic": "拜 他 maí", "thai": "ไปทำไม"}, {"id": 112, "catId": 4, "cn": "曼谷", "phonetic": "哥龙-特", "thai": "กรุงเทพฯ", "tip": "全称 กรุงเทพมหานคร，简称 กรุงเทพฯ"}, {"id": 113, "catId": 5, "cn": "前", "phonetic": "娜", "thai": "หน้า"}, {"id": 114, "catId": 5, "cn": "后", "phonetic": "郎", "thai": "หลัง"}, {"id": 115, "catId": 5, "cn": "上", "phonetic": "吭", "thai": "ขึ้น", "tip": "向上/上去为 ขึ้น；上面为 บน"}, {"id": 116, "catId": 5, "cn": "下", "phonetic": "lǒng", "thai": "ลง", "tip": "向下/下去为 ลง；下面为 ล่าง"}, {"id": 117, "catId": 5, "cn": "南方", "phonetic": "戴", "thai": "ใต้"}, {"id": 118, "catId": 5, "cn": "北方", "phonetic": "ně", "thai": "เหนือ"}, {"id": 119, "catId": 5, "cn": "楼层", "phonetic": "残", "thai": "ชั้น"}, {"id": 120, "catId": 5, "cn": "天气", "phonetic": "啊 噶", "thai": "อากาศ"}, {"id": 121, "catId": 5, "cn": "热", "phonetic": "ló", "thai": "ร้อน"}, {"id": 122, "catId": 5, "cn": "冷", "phonetic": "烟", "thai": "เย็น", "tip": "偏凉爽/冰凉，常用于饮料或空调冷"}, {"id": 123, "catId": 5, "cn": "很冰", "phonetic": "老 ma", "thai": "หนาวมาก", "tip": "หนาวมาก 常指天气/体感很冷"}, {"id": 124, "catId": 5, "cn": "口渴", "phonetic": "-go 带 孩", "thai": "กระหายน้ำ", "tip": "书面为 กระหายน้ำ，口语最常用 หิวน้ำ"}, {"id": 125, "catId": 5, "cn": "高", "phonetic": "sǒng", "thai": "สูง"}, {"id": 126, "catId": 5, "cn": "矮", "phonetic": "低呀", "thai": "เตี้ย"}, {"id": 127, "catId": 5, "cn": "瘦", "phonetic": "pó", "thai": "ผอม"}, {"id": 128, "catId": 5, "cn": "头", "phonetic": "华～", "thai": "หัว"}, {"id": 129, "catId": 5, "cn": "头发", "phonetic": "pó", "thai": "ผม"}, {"id": 130, "catId": 5, "cn": "脸", "phonetic": "拜 娜～", "thai": "ใบหน้า", "tip": "口语常简称为 หน้า"}, {"id": 131, "catId": 5, "cn": "眉毛", "phonetic": "q-", "thai": "คิ้ว"}, {"id": 132, "catId": 5, "cn": "耳朵", "phonetic": "胡", "thai": "หู"}, {"id": 133, "catId": 5, "cn": "鼻子", "phonetic": "咋 母", "thai": "จมูก"}, {"id": 134, "catId": 5, "cn": "脖子", "phonetic": "阔", "thai": "คอ"}, {"id": 135, "catId": 5, "cn": "肩膀", "phonetic": "莱", "thai": "ไหล่"}, {"id": 136, "catId": 5, "cn": "手臂", "phonetic": "肯～", "thai": "แขน"}, {"id": 137, "catId": 5, "cn": "手", "phonetic": "me～", "thai": "มือ"}, {"id": 138, "catId": 5, "cn": "肚子", "phonetic": "彤", "thai": "ท้อง"}, {"id": 139, "catId": 5, "cn": "简单，容易", "phonetic": "", "thai": "ง่าย", "tip": "参考发音：ngai（原笔记留空）"}, {"id": 140, "catId": 5, "cn": "难", "phonetic": "呀", "thai": "ยาก"}, {"id": 141, "catId": 5, "cn": "难", "phonetic": "yà", "thai": "ยาก"}, {"id": 142, "catId": 5, "cn": "错", "phonetic": "批", "thai": "ผิด"}, {"id": 143, "catId": 6, "cn": "我", "phonetic": "po", "thai": "ผม", "tip": "男性常用自称"}, {"id": 144, "catId": 6, "cn": "我是", "phonetic": "蓬奔", "thai": "ผมเป็น"}, {"id": 145, "catId": 6, "cn": "我们", "phonetic": "rāo", "thai": "เรา"}, {"id": 146, "catId": 6, "cn": "你", "phonetic": "坤", "thai": "คุณ", "tip": "礼貌称呼"}, {"id": 147, "catId": 6, "cn": "他她", "phonetic": "káo", "thai": "เขา"}, {"id": 148, "catId": 6, "cn": "她们他们", "phonetic": "破 kao", "thai": "พวกเขา"}, {"id": 149, "catId": 6, "cn": "哪个 (人)", "phonetic": "坤 nai", "thai": "คนไหน"}, {"id": 150, "catId": 6, "cn": "这是谁", "phonetic": "坤 尼 克莱", "thai": "คนนี้คือใคร"}, {"id": 151, "catId": 6, "cn": "小名", "phonetic": "赤 练", "thai": "ชื่อเล่น", "tip": "泰国人社交最常用小名"}, {"id": 152, "catId": 6, "cn": "男", "phonetic": "拆", "thai": "ชาย"}, {"id": 153, "catId": 6, "cn": "女", "phonetic": "银", "thai": "หญิง"}, {"id": 154, "catId": 6, "cn": "帅哥", "phonetic": "坤 lǒ", "thai": "คนหล่อ"}, {"id": 155, "catId": 6, "cn": "哥哥", "phonetic": "pì 拆", "thai": "พี่ชาย"}, {"id": 156, "catId": 6, "cn": "姐姐", "phonetic": "pì sáo～", "thai": "พี่สาว"}, {"id": 157, "catId": 6, "cn": "朋友", "phonetic": "pè 恩", "thai": "เพื่อน"}, {"id": 158, "catId": 6, "cn": "男朋友女朋友", "phonetic": "费", "thai": "แฟน", "tip": "男女朋友通用"}, {"id": 159, "catId": 6, "cn": "宝贝", "phonetic": "ti lá", "thai": "ที่รัก"}, {"id": 160, "catId": 6, "cn": "老师", "phonetic": "啊 簪", "thai": "อาจารย์", "tip": "大学教授/老师常用"}, {"id": 161, "catId": 6, "cn": "老板，主管", "phonetic": "活啦", "thai": "หัวหน้า"}, {"id": 162, "catId": 6, "cn": "你好吗", "phonetic": "sa 拜滴 mai", "thai": "สบายดีไหม"}, {"id": 163, "catId": 6, "cn": "爱你", "phonetic": "rā 坤", "thai": "รักคุณ"}, {"id": 164, "catId": 6, "cn": "想你", "phonetic": "kei 腾～", "thai": "คิดถึง"}, {"id": 165, "catId": 6, "cn": "跟我来", "phonetic": "妈嘎 chan", "thai": "มากับฉัน"}, {"id": 166, "catId": 6, "cn": "和我在一起吧", "phonetic": "呦嘎 chan", "thai": "อยู่กับฉัน"}, {"id": 167, "catId": 6, "cn": "一起", "phonetic": "瑞杆", "thai": "ด้วยกัน"}, {"id": 168, "catId": 6, "cn": "别哭", "phonetic": "yǎng lóng", "thai": "อย่าร้อง", "tip": "完整为 อย่าร้องไห้"}, {"id": 169, "catId": 7, "cn": "感觉", "phonetic": "如 思", "thai": "รู้สึก"}, {"id": 170, "catId": 7, "cn": "觉得", "phonetic": "ki 哇", "thai": "คิดว่า"}, {"id": 171, "catId": 7, "cn": "想 (脑子想", "phonetic": "kí", "thai": "คิด"}, {"id": 172, "catId": 7, "cn": "好 (感觉)", "phonetic": "低", "thai": "ดี"}, {"id": 173, "catId": 7, "cn": "很棒", "phonetic": "gei ma", "thai": "เก่งมาก"}, {"id": 174, "catId": 7, "cn": "有趣，开心", "phonetic": "sa 怒", "thai": "สนุก"}, {"id": 175, "catId": 7, "cn": "轻松自在", "phonetic": "亲亲", "thai": "ชิลๆ", "tip": "源于 chill，泰国高频口语"}, {"id": 176, "catId": 7, "cn": "困了", "phonetic": "忘 liao", "thai": "ง่วงแล้ว"}, {"id": 177, "catId": 7, "cn": "累", "phonetic": "le A", "thai": "เหนื่อย"}, {"id": 178, "catId": 7, "cn": "一样", "phonetic": "撩 杆", "thai": "เดียวกัน", "tip": "เดียวกัน 为同一个/一样；相似一样常用 เหมือนกัน"}, {"id": 179, "catId": 7, "cn": "见面", "phonetic": "zè 干", "thai": "เจอกัน"}, {"id": 180, "catId": 7, "cn": "下次见", "phonetic": "zè 干 mai", "thai": "เจอกันใหม่"}, {"id": 181, "catId": 7, "cn": "想要", "phonetic": "yǎng 奥", "thai": "อยากเอา"}, {"id": 182, "catId": 7, "cn": "想要", "phonetic": "yang 奥", "thai": "อยากเอา"}, {"id": 183, "catId": 7, "cn": "想知道", "phonetic": "雅奴", "thai": "อยากรู้"}, {"id": 184, "catId": 7, "cn": "要，要不要", "phonetic": "动 杆", "thai": "ต้องการ", "tip": "问“要不要”句尾加 ไหม"}, {"id": 185, "catId": 7, "cn": "不喜欢", "phonetic": "mai chào", "thai": "ไม่ชอบ"}, {"id": 186, "catId": 7, "cn": "不用", "phonetic": "mei 动", "thai": "ไม่ต้อง"}, {"id": 187, "catId": 7, "cn": "不需要", "phonetic": "没 动 奥", "thai": "ไม่ต้องเอา"}, {"id": 188, "catId": 7, "cn": "不需要，不想要", "phonetic": "mei 动干", "thai": "ไม่ต้องการ"}, {"id": 189, "catId": 7, "cn": "从来没有", "phonetic": "mei 喝", "thai": "ไม่เคย"}, {"id": 190, "catId": 7, "cn": "知道了", "phonetic": "如 liao", "thai": "รู้แล้ว"}, {"id": 191, "catId": 7, "cn": "不知道", "phonetic": "mei 如", "thai": "ไม่รู้"}, {"id": 192, "catId": 7, "cn": "还不知道", "phonetic": "央 mei 如", "thai": "ยังไม่รู้"}, {"id": 193, "catId": 7, "cn": "我也不知道", "phonetic": "没 如 ně 杆", "thai": "ไม่รู้เหมือนกัน"}, {"id": 194, "catId": 7, "cn": "听不懂；不明白", "phonetic": "mei 靠栽", "thai": "ไม่เข้าใจ"}, {"id": 195, "catId": 7, "cn": "做不到", "phonetic": "ben 拜 没带", "thai": "เป็นไปไม่ได้", "tip": "直译“不可能/做不到”"}, {"id": 196, "catId": 7, "cn": "不想做", "phonetic": "没 yǎng 汤", "thai": "ไม่อยากทำ"}, {"id": 197, "catId": 7, "cn": "干不动了，不想做了", "phonetic": "汤 没 waī", "thai": "ทำไม่ไหว"}, {"id": 198, "catId": 7, "cn": "都行，都可以", "phonetic": "gò dai", "thai": "ก็ได้"}, {"id": 199, "catId": 7, "cn": "随便你", "phonetic": "聊 dei 呢", "thai": "แล้วแต่นะ"}, {"id": 200, "catId": 7, "cn": "随便你呀", "phonetic": "没如 xi", "thai": "ไม่รู้สิ", "tip": "直译“我不知道啦/看你咯”"}, {"id": 201, "catId": 7, "cn": "真的吗？", "phonetic": "金 ló", "thai": "จริงเหรอ"}, {"id": 202, "catId": 7, "cn": "肯定的", "phonetic": "内 nō～", "thai": "แน่นอน"}, {"id": 203, "catId": 7, "cn": "算了吧", "phonetic": "唱 man te", "thai": "ช่างมันเถอะ"}, {"id": 204, "catId": 7, "cn": "完蛋了遭了！", "phonetic": "吴～w 待了～", "thai": "อุ๊ยตายแล้ว"}, {"id": 205, "catId": 7, "cn": "什么鬼啊", "phonetic": "阿来腻呀", "thai": "อะไรเนี่ย"}, {"id": 206, "catId": 8, "cn": "(是) 什么", "phonetic": "柯", "thai": "คือ", "tip": "คือ 表示“是”，อะไร 表示“什么”"}, {"id": 207, "catId": 8, "cn": "干嘛", "phonetic": "他妈 lai", "thai": "ทำอะไร"}, {"id": 208, "catId": 8, "cn": "你在干嘛", "phonetic": "坤他 mai 来 yo", "thai": "คุณทำอะไรอยู่"}, {"id": 209, "catId": 8, "cn": "做什么", "phonetic": "他 ma lai", "thai": "ทำอะไร"}, {"id": 210, "catId": 8, "cn": "做什么", "phonetic": "汤 m 阿莱", "thai": "ทำอะไร"}, {"id": 211, "catId": 8, "cn": "为什么，怎么了", "phonetic": "他 mai", "thai": "ทำไม"}, {"id": 212, "catId": 8, "cn": "怎么了", "phonetic": "奔 阿莱", "thai": "เป็นอะไร"}, {"id": 213, "catId": 8, "cn": "咋了", "phonetic": "奔 lai", "thai": "เป็นไร", "tip": "เป็นอะไร 的口语缩略"}, {"id": 214, "catId": 8, "cn": "怎么办", "phonetic": "汤母 iD", "thai": "ทำไงดี", "tip": "ทำยังไงดี 的高频口语"}, {"id": 215, "catId": 8, "cn": "怎么做，怎么办", "phonetic": "汤母央 lai", "thai": "ทำอย่างไร", "tip": "口语常说 ทำยังไง"}, {"id": 216, "catId": 8, "cn": "没有做", "phonetic": "mei 带 汤母", "thai": "ไม่ได้ทำ"}, {"id": 217, "catId": 8, "cn": "有没有；有吗", "phonetic": "眯 mai", "thai": "มีไหม"}, {"id": 218, "catId": 8, "cn": "几", "phonetic": "gī", "thai": "กี่"}, {"id": 219, "catId": 8, "cn": "你多大了", "phonetic": "are you 涛 奶", "thai": "อายุเท่าไหร่"}, {"id": 220, "catId": 8, "cn": "这个", "phonetic": "安 尼", "thai": "อันนี้"}, {"id": 221, "catId": 8, "cn": "那个", "phonetic": "安 nán", "thai": "อันนั้น"}, {"id": 222, "catId": 8, "cn": "哪个", "phonetic": "安 nái", "thai": "อันไหน"}, {"id": 223, "catId": 8, "cn": "这样", "phonetic": "yǎng 尼", "thai": "อย่างนี้"}, {"id": 224, "catId": 8, "cn": "那样", "phonetic": "beī nan", "thai": "แบบนั้น"}, {"id": 225, "catId": 8, "cn": "这里", "phonetic": "ti 腻", "thai": "ที่นี่"}, {"id": 226, "catId": 8, "cn": "还是", "phonetic": "nén 哇", "thai": "หรือว่า", "tip": "用于选择疑问“还是……”"}, {"id": 227, "catId": 8, "cn": "还是", "phonetic": "yang 空", "thai": "ยังคง", "tip": "用于表示“仍然/还是”"}, {"id": 228, "catId": 8, "cn": "还", "phonetic": "yang", "thai": "ยัง"}, {"id": 229, "catId": 8, "cn": "和", "phonetic": "噶", "thai": "กับ"}, {"id": 230, "catId": 8, "cn": "因为", "phonetic": "pó 哇", "thai": "เพราะว่า"}, {"id": 231, "catId": 8, "cn": "所以", "phonetic": "当 南", "thai": "ดังนั้น", "tip": "口语中也常用 เลย"}, {"id": 232, "catId": 8, "cn": "虽然", "phonetic": "疼 梅 哇", "thai": "ถึงแม้ว่า"}, {"id": 233, "catId": 8, "cn": "如果", "phonetic": "tà", "thai": "ถ้า"}, {"id": 234, "catId": 8, "cn": "的", "phonetic": "孔", "thai": "ของ"}, {"id": 235, "catId": 8, "cn": "我的", "phonetic": "孔 馋", "thai": "ของฉัน", "tip": "男性也常说 ของผม"}, {"id": 236, "catId": 8, "cn": "你的", "phonetic": "孔 坤", "thai": "ของคุณ"}, {"id": 237, "catId": 8, "cn": "最", "phonetic": "ti suan（类似水）", "thai": "ที่สุด", "tip": "放形容词后表示“最……”"}, {"id": 238, "catId": 8, "cn": "差不多", "phonetic": "不拉 man nan", "thai": "ประมาณนั้น"}, {"id": 239, "catId": 8, "cn": "一点 (感情", "phonetic": "尼 rui", "thai": "นิดหน่อย"}, {"id": 240, "catId": 8, "cn": "一点：(事物)", "phonetic": "尼 neng", "thai": "นิดนึง"}, {"id": 241, "catId": 8, "cn": "一下", "phonetic": "nuoyi", "thai": "หน่อย", "tip": "放句尾使请求更礼貌"}, {"id": 242, "catId": 9, "cn": "开", "phonetic": "be", "thai": "เปิด"}, {"id": 243, "catId": 9, "cn": "关", "phonetic": "bī-", "thai": "ปิด"}, {"id": 244, "catId": 9, "cn": "门", "phonetic": "ba 都", "thai": "ประตู"}, {"id": 245, "catId": 9, "cn": "灯", "phonetic": "fai", "thai": "ไฟ"}, {"id": 246, "catId": 9, "cn": "洗", "phonetic": "狼", "thai": "ล้าง", "tip": "洗脸/洗手/洗碗"}, {"id": 247, "catId": 9, "cn": "洗衣服", "phonetic": "sa 怕", "thai": "ซักผ้า"}, {"id": 248, "catId": 9, "cn": "晾衣服", "phonetic": "哒思 a", "thai": "ตากเสื้อ", "tip": "晾晒衣物也常说 ตากผ้า"}, {"id": 249, "catId": 9, "cn": "晾衣架", "phonetic": "mai 搁 ci ～", "thai": "ไม้แขวนเสื้อ"}, {"id": 250, "catId": 9, "cn": "睡", "phonetic": "no-(依)", "thai": "นอน"}, {"id": 251, "catId": 9, "cn": "睡觉", "phonetic": "依 啦", "thai": "นอนหลับ", "tip": "睡着/睡觉"}, {"id": 252, "catId": 9, "cn": "看", "phonetic": "嘟", "thai": "ดู"}, {"id": 253, "catId": 9, "cn": "给我看", "phonetic": "kǒ du", "thai": "ขอดู"}, {"id": 254, "catId": 9, "cn": "给我看一下", "phonetic": "ko du nuoyi", "thai": "ขอดูหน่อย"}, {"id": 255, "catId": 9, "cn": "听", "phonetic": "烟", "thai": "ได้ยิน", "tip": "ได้ยิน 为听见；主动倾听为 ฟัง"}, {"id": 256, "catId": 9, "cn": "不听", "phonetic": "mei 放", "thai": "ไม่ฟัง"}, {"id": 257, "catId": 9, "cn": "说", "phonetic": "噗", "thai": "พูด"}, {"id": 258, "catId": 9, "cn": "叫", "phonetic": "赤", "thai": "ชื่อ", "tip": "名字/叫作；喊人用 เรียก"}, {"id": 259, "catId": 9, "cn": "不告诉", "phonetic": "meì bo", "thai": "ไม่บอก"}, {"id": 260, "catId": 9, "cn": "给我", "phonetic": "hai 馋", "thai": "ให้ฉัน"}, {"id": 261, "catId": 9, "cn": "给你", "phonetic": "奥 hai 坤", "thai": "เอาให้คุณ"}, {"id": 262, "catId": 9, "cn": "给我，求你了", "phonetic": "害 nuao", "thai": "ให้หน่อย"}, {"id": 263, "catId": 9, "cn": "等", "phonetic": "lo", "thai": "รอ"}, {"id": 264, "catId": 9, "cn": "等等", "phonetic": "diaodiao", "thai": "เดี๋ยวๆ"}, {"id": 265, "catId": 9, "cn": "请等一下", "phonetic": "rao sa ku", "thai": "รอสักครู่"}, {"id": 266, "catId": 9, "cn": "先等", "phonetic": "捞 gon", "thai": "รอก่อน"}, {"id": 267, "catId": 9, "cn": "先等我", "phonetic": "luo 蓬 gǒng", "thai": "รอผมก่อน"}, {"id": 268, "catId": 9, "cn": "继续", "phonetic": "duō", "thai": "ต่อ"}, {"id": 269, "catId": 9, "cn": "使用", "phonetic": "柴", "thai": "ใช้"}, {"id": 270, "catId": 9, "cn": "选择", "phonetic": "乐", "thai": "เลือก"}, {"id": 271, "catId": 9, "cn": "记住", "phonetic": "za en", "thai": "จำ"}, {"id": 272, "catId": 9, "cn": "忘记", "phonetic": "le 木", "thai": "ลืม"}, {"id": 273, "catId": 9, "cn": "上班", "phonetic": "他 m *(类似发音安)", "thai": "ทำงาน"}, {"id": 274, "catId": 9, "cn": "学校", "phonetic": "lo lian", "thai": "โรงเรียน"}, {"id": 275, "catId": 9, "cn": "大学", "phonetic": "mà há lai", "thai": "มหาวิทยาลัย", "tip": "口语简称 มหาลัย"}, {"id": 276, "catId": 9, "cn": "读", "phonetic": "安～", "thai": "อ่าน"}, {"id": 277, "catId": 9, "cn": "学", "phonetic": "连", "thai": "เรียน"}, {"id": 278, "catId": 9, "cn": "学习", "phonetic": "思 sá", "thai": "ศึกษา"}, {"id": 279, "catId": 10, "cn": "手机", "phonetic": "托 拉 sa", "thai": "โทรศัพท์"}, {"id": 280, "catId": 10, "cn": "手机", "phonetic": "me té", "thai": "มือถือ", "tip": "日常最常用简称"}, {"id": 281, "catId": 10, "cn": "充电", "phonetic": "缠 but", "thai": "ชาร์จแบต"}, {"id": 282, "catId": 10, "cn": "相机", "phonetic": "哥弄", "thai": "กล้อง"}, {"id": 283, "catId": 10, "cn": "电脑", "phonetic": "computer", "thai": "คอมพิวเตอร์"}, {"id": 284, "catId": 10, "cn": "下载", "phonetic": "刀 ně", "thai": "ดาวน์โหลด"}, {"id": 285, "catId": 10, "cn": "上传", "phonetic": "á噗 lǒ", "thai": "อัปโหลด"}, {"id": 286, "catId": 10, "cn": "通知", "phonetic": "间 de～", "thai": "แจ้งเตือน"}];
+  var BUILTIN_EXAMPLES = {"2": {"thai": "เสื้อตัวนี้ราคาเท่าไหร่ครับ", "cn": "这件衣服多少钱？", "tokens": [{"t": "เสื้อ", "p": "sì a", "m": "衣服"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ราคา", "p": "拉 咖", "m": "价格"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "5": {"thai": "ผมชอบตัวนี้ครับ", "cn": "我喜欢这件。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "ชอบ", "p": "chào", "m": "喜欢"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "8": {"thai": "ขอลองตัวนี้ได้ไหมครับ", "cn": "请问可以试一下这件吗？", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ลอง", "p": "lǒng", "m": "试"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "9": {"thai": "ตัวนี้คับไป มีไซส์ใหญ่ไหม", "cn": "这件太小了，有大码吗？", "tokens": [{"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "คับไป", "p": "ka 拜", "m": "太小/太紧了"}, {"t": "มี", "p": "眯", "m": "有"}, {"t": "ไซส์ใหญ่", "p": "saí yaei", "m": "大码"}, {"t": "ไหม", "p": "mai", "m": "吗"}]}, "13": {"thai": "ใส่แล้วพอดีเลยครับ", "cn": "穿上刚刚好。", "tokens": [{"t": "ใส่", "p": "sai", "m": "穿"}, {"t": "แล้ว", "p": "liao", "m": "了"}, {"t": "พอดีเลย", "p": "破 第 le a", "m": "刚刚好"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "15": {"thai": "ลดราคาได้อีกไหมครับ", "cn": "还能再打点折吗？", "tokens": [{"t": "ลดราคา", "p": "lò 拉 咖", "m": "打折"}, {"t": "ได้", "p": "dai", "m": "可以"}, {"t": "อีก", "p": "ìik", "m": "再/还"}, {"t": "ไหม", "p": "mai", "m": "吗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "18": {"thai": "คืนนี้ไปเดินตลาดกันไหม", "cn": "今晚一起去逛夜市吗？", "tokens": [{"t": "คืนนี้", "p": "khuen níi", "m": "今晚"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "เดิน", "p": "doen", "m": "走/逛"}, {"t": "ตลาด", "p": "搭拉", "m": "市场/夜市"}, {"t": "กันไหม", "p": "gan mái", "m": "一起吗"}]}, "20": {"thai": "วันนี้วันอะไรครับ", "cn": "今天星期几？", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "วันอะไร", "p": "万阿莱", "m": "星期几"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "30": {"thai": "วันหลังเจอกันใหม่นะ", "cn": "改天再见呀。", "tokens": [{"t": "วันหลัง", "p": "万狼", "m": "今后/改天"}, {"t": "เจอกันใหม่", "p": "zè 干 mai", "m": "下次见"}, {"t": "นะ", "p": "ná", "m": "语气词呀"}]}, "42": {"thai": "ตอนนี้คุณอยู่ที่ไหน", "cn": "你现在在哪里？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "อยู่ที่ไหน", "p": "哟 ti 来", "m": "在哪里"}]}, "54": {"thai": "ผมกำลังเรียนภาษาไทยอยู่ครับ", "cn": "我正在学泰语呢。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "กำลัง", "p": "肛 m -lang", "m": "正在"}, {"t": "เรียน", "p": "连", "m": "学"}, {"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}, {"t": "อยู่", "p": "yǒ", "m": "正在(句尾)"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "58": {"thai": "พรุ่งนี้คุณว่างไหม", "cn": "明天你有空吗？", "tokens": [{"t": "พรุ่งนี้", "p": "phrûng-níi", "m": "明天"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ว่างไหม", "p": "旺 mai", "m": "有空吗"}]}, "65": {"thai": "เอาไข่เจียวหมูสับหนึ่งจานครับ", "cn": "要一份肉末炒鸡蛋。", "tokens": [{"t": "เอา", "p": "奥", "m": "要"}, {"t": "ไข่เจียว", "p": "凯交", "m": "炒鸡蛋"}, {"t": "หมูสับ", "p": "mǔu sa", "m": "猪肉末"}, {"t": "หนึ่งจาน", "p": "nùeng jaan", "m": "一盘"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "66": {"thai": "เพิ่มไข่ดาวหนึ่งฟองครับ", "cn": "加一个煎蛋。", "tokens": [{"t": "เพิ่ม", "p": "phôem", "m": "增加/加"}, {"t": "ไข่ดาว", "p": "凯 刀", "m": "煎蛋"}, {"t": "หนึ่งฟอง", "p": "nùeng fong", "m": "一颗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "80": {"thai": "หิวแล้ว ไปกินข้าวกันเถอะ", "cn": "饿了，一起去吃饭吧。", "tokens": [{"t": "หิว", "p": "q～", "m": "饿"}, {"t": "แล้ว", "p": "liao", "m": "了"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "กินข้าว", "p": "gin khâao", "m": "吃饭"}, {"t": "กันเถอะ", "p": "gan thòe", "m": "一起吧"}]}, "82": {"thai": "ไม่ใส่ผักชีนะครับ", "cn": "不放香菜哦。", "tokens": [{"t": "ไม่ใส่", "p": "没 sai", "m": "不放"}, {"t": "ผักชี", "p": "phàk chii", "m": "香菜"}, {"t": "นะครับ", "p": "ná khráp", "m": "礼貌语气"}]}, "83": {"thai": "อันนี้เอากลับบ้านครับ", "cn": "这个打包带走。", "tokens": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เอา", "p": "奥", "m": "要/拿"}, {"t": "กลับบ้าน", "p": "嘎半", "m": "回家/打包"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "85": {"thai": "เชิญนั่งข้างในเลยครับ", "cn": "请里面坐吧。", "tokens": [{"t": "เชิญนั่ง", "p": "chēn 浪", "m": "请坐"}, {"t": "ข้างใน", "p": "khâang nai", "m": "里面"}, {"t": "เลยครับ", "p": "loei khráp", "m": "吧/请"}]}, "104": {"thai": "ถึงแล้วครับ จอดตรงนี้ได้เลย", "cn": "到了，停在这里就行。", "tokens": [{"t": "ถึงแล้ว", "p": "těng liu～", "m": "到了"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "จอด", "p": "jòt", "m": "停车"}, {"t": "ตรงนี้", "p": "trong níi", "m": "这里"}, {"t": "ได้เลย", "p": "dai loei", "m": "就可以"}]}, "109": {"thai": "ตอนนี้คุณจะไปไหนครับ", "cn": "你现在要去哪里？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "จะ", "p": "za", "m": "将要"}, {"t": "ไปไหน", "p": "bai lai", "m": "去哪"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "112": {"thai": "ผมเรียนอยู่ที่กรุงเทพฯ ครับ", "cn": "我在曼谷读书。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียนอยู่", "p": "liāng yo", "m": "正在读/学"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "กรุงเทพฯ", "p": "哥龙-特", "m": "曼谷"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "121": {"thai": "วันนี้อากาศร้อนมากเลย", "cn": "今天天气真热啊。", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "อากาศ", "p": "啊 噶", "m": "天气"}, {"t": "ร้อนมาก", "p": "ló mâak", "m": "很热"}, {"t": "เลย", "p": "loei", "m": "真/非常"}]}, "139": {"thai": "ภาษาไทยไม่ยาก ง่ายนิดเดียว", "cn": "泰语不难，很简单。", "tokens": [{"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}, {"t": "ไม่ยาก", "p": "mai yâak", "m": "不难"}, {"t": "ง่าย", "p": "ngai", "m": "简单"}, {"t": "นิดเดียว", "p": "nít diao", "m": "一点点/非常"}]}, "151": {"thai": "คุณชื่อเล่นชื่ออะไรครับ", "cn": "你的小名叫什么？", "tokens": [{"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ชื่อเล่น", "p": "赤 练", "m": "小名"}, {"t": "ชื่ออะไร", "p": "chûe à-rai", "m": "叫什么"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "162": {"thai": "สวัสดีครับ ช่วงนี้สบายดีไหม", "cn": "你好，最近好吗？", "tokens": [{"t": "สวัสดีครับ", "p": "sà-wàt-dii khráp", "m": "你好"}, {"t": "ช่วงนี้", "p": "创尼", "m": "最近"}, {"t": "สบายดีไหม", "p": "sa 拜滴 mai", "m": "你好吗"}]}, "164": {"thai": "คิดถึงคุณมากเลยครับ", "cn": "非常想你。", "tokens": [{"t": "คิดถึง", "p": "kei 腾～", "m": "想念"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "มากเลย", "p": "mâak loei", "m": "非常"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "180": {"thai": "โอเคครับ เจอกันใหม่นะ", "cn": "好的，下次见呀。", "tokens": [{"t": "โอเค", "p": "oo-khee", "m": "好的/OK"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "เจอกันใหม่", "p": "zè 干 mai", "m": "下次见"}, {"t": "นะ", "p": "ná", "m": "呀"}]}, "194": {"thai": "ขอโทษครับ ผมไม่เข้าใจ", "cn": "不好意思，我听不懂。", "tokens": [{"t": "ขอโทษ", "p": "khǒo-thôot", "m": "对不起/不好意思"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ไม่เข้าใจ", "p": "mei 靠栽", "m": "听不懂/不明白"}]}, "198": {"thai": "อันไหนก็ได้ แล้วแต่คุณเลย", "cn": "哪个都行，随便你。", "tokens": [{"t": "อันไหน", "p": "安 nái", "m": "哪个"}, {"t": "ก็ได้", "p": "gò dai", "m": "都行/都可以"}, {"t": "แล้วแต่", "p": "聊 dei", "m": "随/看"}, {"t": "คุณเลย", "p": "坤 loei", "m": "你吧"}]}, "208": {"thai": "ตอนนี้คุณทำอะไรอยู่ครับ", "cn": "你现在在干嘛呢？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ทำอะไรอยู่", "p": "他 mai 来 yo", "m": "在干嘛"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "214": {"thai": "ตอนนี้ทำไงดีครับ", "cn": "现在怎么办好呢？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "ทำไงดี", "p": "汤母 iD", "m": "怎么办"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "220": {"thai": "อันนี้เท่าไหร่ครับ", "cn": "这个多少钱？", "tokens": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "254": {"thai": "ขอดูอันนั้นหน่อยครับ", "cn": "给我看一下那个。", "tokens": [{"t": "ขอดู", "p": "kǒ du", "m": "给我看"}, {"t": "อันนั้น", "p": "安 nán", "m": "那个"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "265": {"thai": "รอสักครู่นะครับ", "cn": "请等一下哦。", "tokens": [{"t": "รอสักครู่", "p": "rao sa ku", "m": "请等一下"}, {"t": "นะครับ", "p": "ná khráp", "m": "礼貌语气"}]}, "275": {"thai": "ผมเรียนปริญญาโทที่มหาวิทยาลัยสยาม", "cn": "我在暹罗大学读硕士。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียน", "p": "连", "m": "读/学"}, {"t": "ปริญญาโท", "p": "pa-rin-yaa thoo", "m": "硕士"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "มหาวิทยาลัย", "p": "mà há lai", "m": "大学"}, {"t": "สยาม", "p": "sà-yǎam", "m": "暹罗"}]}, "281": {"thai": "ขอชาร์จแบตมือถือหน่อยได้ไหม", "cn": "请问可以给手机充一下电吗？", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ชาร์จแบต", "p": "缠 but", "m": "充电"}, {"t": "มือถือ", "p": "me té", "m": "手机"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}]}};
+  var SENTENCE_DRILLS = [{"id": "sd1", "cat": "衣服购物", "cn": "这件衣服多少钱？", "thai": "เสื้อตัวนี้ราคาเท่าไหร่", "phonetic": "sì a · 剁 尼 · 拉 咖 · 涛 奶", "blocks": [{"t": "เสื้อ", "p": "sì a", "m": "衣服"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ราคา", "p": "拉 咖", "m": "价格"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}]}, {"id": "sd2", "cat": "衣服购物", "cn": "可以试一下这件吗？", "thai": "ขอลองตัวนี้ได้ไหม", "phonetic": "kǒ · lǒng · 剁 尼 · dai mai", "blocks": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ลอง", "p": "lǒng", "m": "试"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}]}, {"id": "sd3", "cat": "衣服购物", "cn": "这件太大了，有小码吗？", "thai": "ตัวนี้หลวมไปมีไซส์เล็กไหม", "phonetic": "剁 尼 · luan 拜 · 眯 · saí lei · mai", "blocks": [{"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "หลวมไป", "p": "luan 拜", "m": "太大了"}, {"t": "มี", "p": "眯", "m": "有"}, {"t": "ไซส์เล็ก", "p": "saí lei", "m": "小码"}, {"t": "ไหม", "p": "mai", "m": "吗"}]}, {"id": "sd4", "cat": "时间星期", "cn": "今天星期几？", "thai": "วันนี้วันอะไร", "phonetic": "万尼 · 万阿莱", "blocks": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "วัน", "p": "万", "m": "日/星期"}, {"t": "อะไร", "p": "阿莱", "m": "什么"}]}, {"id": "sd5", "cat": "时间星期", "cn": "明天你有空吗？", "thai": "พรุ่งนี้คุณว่างไหม", "phonetic": "phrûng-níi · 坤 · 旺 mai", "blocks": [{"t": "พรุ่งนี้", "p": "phrûng-níi", "m": "明天"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ว่างไหม", "p": "旺 mai", "m": "有空吗"}]}, {"id": "sd6", "cat": "时间星期", "cn": "我正在学泰语。", "thai": "ผมกำลังเรียนภาษาไทย", "phonetic": "po · 肛 m -lang · 连 · paa-sǎa thai", "blocks": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "กำลัง", "p": "肛 m -lang", "m": "正在"}, {"t": "เรียน", "p": "连", "m": "学"}, {"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}]}, {"id": "sd7", "cat": "饮食点餐", "cn": "不放香菜，加一个煎蛋。", "thai": "ไม่ใส่ผักชีเพิ่มไข่ดาว", "phonetic": "没 sai · phàk chii · phôem · 凯 刀", "blocks": [{"t": "ไม่ใส่", "p": "没 sai", "m": "不放"}, {"t": "ผักชี", "p": "phàk chii", "m": "香菜"}, {"t": "เพิ่ม", "p": "phôem", "m": "加"}, {"t": "ไข่ดาว", "p": "凯 刀", "m": "煎蛋"}]}, {"id": "sd8", "cat": "饮食点餐", "cn": "这个打包带走。", "thai": "อันนี้เอากลับบ้าน", "phonetic": "安 尼 · 奥 · 嘎半", "blocks": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เอา", "p": "奥", "m": "要"}, {"t": "กลับบ้าน", "p": "嘎半", "m": "回家/打包"}]}, {"id": "sd9", "cat": "饮食点餐", "cn": "要一份猪肉末炒鸡蛋。", "thai": "เอาไข่เจียวหมูสับ", "phonetic": "奥 · 凯交 · mǔu sa", "blocks": [{"t": "เอา", "p": "奥", "m": "要"}, {"t": "ไข่เจียว", "p": "凯交", "m": "炒鸡蛋"}, {"t": "หมูสับ", "p": "mǔu sa", "m": "猪肉末"}]}, {"id": "sd10", "cat": "出行交通", "cn": "你现在要去哪里？", "thai": "ตอนนี้คุณจะไปไหน", "phonetic": "东 尼 · 坤 · za · bai lai", "blocks": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "จะ", "p": "za", "m": "要/将"}, {"t": "ไปไหน", "p": "bai lai", "m": "去哪"}]}, {"id": "sd11", "cat": "出行交通", "cn": "到了，停在这里。", "thai": "ถึงแล้วหยุดที่นี่", "phonetic": "těng liu～ · you · ti 腻", "blocks": [{"t": "ถึงแล้ว", "p": "těng liu～", "m": "到了"}, {"t": "หยุด", "p": "you", "m": "停"}, {"t": "ที่นี่", "p": "ti 腻", "m": "这里"}]}, {"id": "sd12", "cat": "出行交通", "cn": "我在曼谷读书。", "thai": "ผมเรียนอยู่ที่กรุงเทพฯ", "phonetic": "po · liāng yo · 替 · 哥龙-特", "blocks": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียนอยู่", "p": "liāng yo", "m": "在读"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "กรุงเทพฯ", "p": "哥龙-特", "m": "曼谷"}]}, {"id": "sd13", "cat": "日常社交", "cn": "不好意思，我听不懂。", "thai": "ขอโทษผมไม่เข้าใจ", "phonetic": "khǒo-thôot · po · mei 靠栽", "blocks": [{"t": "ขอโทษ", "p": "khǒo-thôot", "m": "不好意思"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ไม่เข้าใจ", "p": "mei 靠栽", "m": "听不懂"}]}, {"id": "sd14", "cat": "日常社交", "cn": "先等我一下。", "thai": "รอผมก่อนหน่อย", "phonetic": "luo 蓬 gǒng · nuoyi", "blocks": [{"t": "รอ", "p": "lo", "m": "等"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ก่อน", "p": "gon", "m": "先"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}]}, {"id": "sd15", "cat": "日常社交", "cn": "给我看一下那个。", "thai": "ขอดูอันนั้นหน่อย", "phonetic": "kǒ du · 安 nán · nuoyi", "blocks": [{"t": "ขอดู", "p": "kǒ du", "m": "给我看"}, {"t": "อันนั้น", "p": "安 nán", "m": "那个"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}]}, {"id": "sd16", "cat": "日常社交", "cn": "你现在在干嘛呢？", "thai": "ตอนนี้คุณทำอะไรอยู่", "phonetic": "东 尼 · 坤 · 他 mai 来 yo", "blocks": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ทำอะไร", "p": "他妈 lai", "m": "干嘛"}, {"t": "อยู่", "p": "yǒ", "m": "正在"}]}];
+  var TONES_DATA = [{"title": "第一调 · 中平调 (khaa)", "desc": "类似汉语第一声，但音高略低、平稳滑出", "thai": "คา", "meaning": "卡住 / 茅草"}, {"title": "第二调 · 低调 (khàa)", "desc": "低沉平稳往下压，不要拐弯上扬", "thai": "ข่า", "meaning": "南姜"}, {"title": "第三调 · 降调 (khâa)", "desc": "先略高再干脆滑落，类似汉语第四声", "thai": "ค่า", "meaning": "价值 / 费用"}, {"title": "第四调 · 高调 (kháa)", "desc": "高音略微上挑，清脆有力", "thai": "ค้า", "meaning": "经商 / 买卖"}, {"title": "第五调 · 升调 (khǎa)", "desc": "先低后高明显拐上去，类似汉语第三声带尾音", "thai": "ขา", "meaning": "腿"}];
+  var PARTICLES_DATA = [{"thai": "ครับ", "ph": "khráp · 礼貌尾音（男用）", "desc": "句尾加 ครับ 立刻显得礼貌客气，口语常轻读为 kháp（卡布）"}, {"thai": "ค่ะ / คะ", "ph": "khâ / khá · 礼貌尾音（女用）", "desc": "陈述句用 ค่ะ（降调），疑问句用 คะ（高调）"}, {"thai": "นะ", "ph": "ná · 软化语气（呀/哦）", "desc": "放句尾缓和生硬感，如 เจอกันใหม่นะ（下次见呀）"}, {"thai": "สิ", "ph": "sì · 催促 / 肯定（吧/咯）", "desc": "口语常说 ซิ（xi），如 ไม่รู้สิ（我不知道咯）"}, {"thai": "เหรอ", "ph": "rǒ · 疑问惊讶（真的吗）", "desc": "句尾上扬表示反问或确认，如 จริงเหรอ（真的吗？）"}, {"thai": "เลย", "ph": "loei · 干脆 / 非常", "desc": "放动词后表“直接/吧”，放形容词后表“非常”，如 พอดีเลย（刚刚好）"}];
+  var DIALOGUES_DATA = [{"id": "dlg1", "title": "咖啡店点单", "sub": "曼谷街头 Café Amazon 点冰美式与少甜", "lines": [{"role": "店员", "isMe": false, "thai": "สวัสดีครับ รับอะไรดีครับ", "ph": "sà-wàt-dii khráp, ráp à-rai dii khráp", "cn": "你好，请问要点什么？"}, {"role": "你", "isMe": true, "thai": "เอากาแฟดำเย็นหนึ่งแก้ว ไม่หวานครับ", "ph": "ao kaa-faae dam yen nùeng gêao, mâi wǎan khráp", "cn": "要一杯冰黑咖啡，无糖。"}, {"role": "店员", "isMe": false, "thai": "รับอย่างอื่นเพิ่มไหมครับ", "ph": "ráp yàang ùen phôem mǎi khráp", "cn": "还需要别的吗？"}, {"role": "你", "isMe": true, "thai": "ไม่ครับ ทั้งหมดเท่าไหร่ครับ", "ph": "mâi khráp, tháng-mòt thâo-rài khráp", "cn": "不要了，一共多少钱？"}, {"role": "店员", "isMe": false, "thai": "หกสิบบาทครับ สแกนจ่ายได้ครับ", "ph": "hòk-sìp bàat khráp, sà-gaaen jàai dâi khráp", "cn": "60泰铢，可以扫码支付。"}]}, {"id": "dlg2", "title": "打车指路", "sub": "曼谷打车去商场与靠边停车", "lines": [{"role": "你", "isMe": true, "thai": "พี่ครับ ไปห้างนี้ไหมครับ", "ph": "phîi khráp, bai hàng níi mǎi khráp", "cn": "师傅，去这个商场吗？"}, {"role": "司机", "isMe": false, "thai": "ไปครับ ขึ้นมาเลย", "ph": "bai khráp, khûen maa loei", "cn": "去呀，上来吧。"}, {"role": "司机", "isMe": false, "thai": "ถึงแล้วครับ ลงตรงไหนดี", "ph": "thǔeng láaeo khráp, lon ti lai dii", "cn": "到了，在哪里下好？"}, {"role": "你", "isMe": true, "thai": "จอดข้างหน้านี้ได้เลยครับ เท่าไหร่ครับ", "ph": "jòt khâang-nâa níi dâi loei khráp, thâo-rài khráp", "cn": "停前面这里就行，多少钱？"}, {"role": "司机", "isMe": false, "thai": "แปดสิบห้าบาทครับ", "ph": "bpàaet-sìp-hâa bàat khráp", "cn": "85泰铢。"}]}, {"id": "dlg3", "title": "夜市砍价与试穿", "sub": "曼谷夜市买短袖询问尺码与打折", "lines": [{"role": "你", "isMe": true, "thai": "เสื้อตัวนี้ราคาเท่าไหร่ครับ", "ph": "sì a 剁 尼 拉 咖 涛 奶 khráp", "cn": "这件衣服多少钱？"}, {"role": "老板", "isMe": false, "thai": "สองร้อยห้าสิบบาทครับ ลองได้นะ", "ph": "sǒng-rói hâa-sìp bàat khráp, lǒng dâi ná", "cn": "250泰铢，可以试穿呀。"}, {"role": "你", "isMe": true, "thai": "ตัวนี้คับไป มีไซส์ใหญ่ไหมครับ", "ph": "剁 尼 ka 拜, 眯 saí yaei mai khráp", "cn": "这件太小了，有大码吗？"}, {"role": "老板", "isMe": false, "thai": "มีครับ ลองตัวนี้ดูนะ", "ph": "眯 khráp, lǒng 剁 尼 嘟 ná", "cn": "有的，试试这件吧。"}, {"role": "你", "isMe": true, "thai": "พอดีเลยครับ ลดราคาได้อีกไหม", "ph": "破 第 le a khráp, lò 拉 咖 dai ìik mai", "cn": "刚刚好！还能再便宜点吗？"}]}, {"id": "dlg4", "title": "餐厅点餐忌口", "sub": "泰式简餐点炒蛋、忌口与打包", "lines": [{"role": "你", "isMe": true, "thai": "เอาข้าวไข่เจียวหมูสับหนึ่งจานครับ", "ph": "奥 khâao 凯交 mǔu sa nùeng jaan khráp", "cn": "要一份肉末炒鸡蛋饭。"}, {"role": "店员", "isMe": false, "thai": "กินที่นี่หรือกลับบ้านครับ", "ph": "gin ti 腻 rǔe 嘎半 khráp", "cn": "在这里吃还是打包？"}, {"role": "你", "isMe": true, "thai": "กินที่นี่ครับ ไม่เผ็ด ไม่ใส่ผักชีนะ", "ph": "gin ti 腻 khráp, mâi phèt, 没 sai phàk-chii ná", "cn": "在这里吃，不要辣，不放香菜哦。"}, {"role": "你", "isMe": true, "thai": "เพิ่มไข่ดาวอีกหนึ่งฟองครับ", "ph": "phôem 凯 刀 ìik nùeng fong khráp", "cn": "再加一个煎蛋。"}, {"role": "店员", "isMe": false, "thai": "ได้เลยครับ รอสักครู่นะครับ", "ph": "dâi loei khráp, rao sa ku ná khráp", "cn": "好的，请稍等一下。"}]}, {"id": "dlg5", "title": "7-11 结账高频", "sub": "便利店买鸡胸肉/牛奶加热与扫码", "lines": [{"role": "店员", "isMe": false, "thai": "สวัสดีครับ เวฟไหมครับ", "ph": "sà-wàt-dii khráp, wéep mǎi khráp", "cn": "你好，要微波炉加热吗？"}, {"role": "你", "isMe": true, "thai": "เวฟครับ ใส่ถุงด้วยครับ", "ph": "wéep khráp, sai thǔng dûai khráp", "cn": "加热，还要装袋子。"}, {"role": "店员", "isMe": false, "thai": "มีออลเมมเบอร์ไหมครับ", "ph": "mii All Member mǎi khráp", "cn": "有 All Member 会员吗？"}, {"role": "你", "isMe": true, "thai": "ไม่มีครับ สแกนจ่ายได้ไหมครับ", "ph": "mâi mii khráp, sà-gaaen jàai dâi mǎi khráp", "cn": "没有，可以扫码支付吗？"}, {"role": "店员", "isMe": false, "thai": "ได้ครับ ขอบคุณครับ", "ph": "dâi khráp, khòp-khun khráp", "cn": "可以的，谢谢。"}]}];
+
+  // Keep exact storage keys for seamless migration with user's existing data
   var STORAGE_KEY = "thai_vocab_gh_v1";
   var GIST_FILENAME = "thai_vocab_sync_v1.json";
 
-  // Safe localStorage wrapper with memory fallback
   var memStore = {};
   function lsGet(k) {
     try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
@@ -556,80 +582,119 @@
     try { window.localStorage.setItem(k, v); } catch (e) {}
   }
 
-  // Generate Apple Touch Icon dynamically for iPhone/iPad PWA home screen
+  function getTodayStr() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+  }
+
   function initPwaIcon() {
     try {
       var c = document.createElement("canvas");
       c.width = 180; c.height = 180;
       var ctx = c.getContext("2d");
       if (!ctx) return;
-      var g = ctx.createLinearGradient(0, 0, 180, 180);
-      g.addColorStop(0, "#4F46E5");
-      g.addColorStop(1, "#6366F1");
-      ctx.fillStyle = g;
+      ctx.fillStyle = "#C65A28";
       ctx.fillRect(0, 0, 180, 180);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 66px -apple-system, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("ไทย", 90, 92);
-      var url = c.toDataURL("image/png");
       var link = document.createElement("link");
       link.rel = "apple-touch-icon";
-      link.href = url;
+      link.href = c.toDataURL("image/png");
       document.head.appendChild(link);
     } catch (e) {}
   }
 
-  // App State
+  // Application State
   var state = {
-    mode: "list",          // list | flashcard | quiz
-    catId: 0,              // 0 = all
-    statusFilter: "all",   // all | unmastered | starred | custom
-    search: "",
-    hidePhonetic: false,
-    hideChinese: false,
+    tab: "study",          // study | words | practice | tones | dialogue | me
+    // Persisted user data
+    mastered: {},
+    starred: {},           // "模糊待复习 / 重点"
+    customVocab: [],
+    deletedIds: {},
+    customExamples: {},    // { wordId: { thai, cn, tokens:[{t,p,m}] } }
+    customDialogues: [],
     speed: 1,
-    audioMode: "auto",     // auto | speech | online
+    audioMode: "auto",
     geminiKey: "",
     ghToken: "",
     gistId: "",
-    mastered: {},          // { id: true }
-    starred: {},           // { id: true }
-    customVocab: [],       // [{ id, catId, cn, phonetic, thai, tip, createdAt, isCustom:true }]
-    deletedIds: {},        // { id: true } tombstones for sync
+    dailyGoal: 15,
+    streakDays: 0,
+    lastCheckinDate: "",
+    todayDate: getTodayStr(),
+    todayCount: 0,
     updatedAt: 0,
-    // Ephemeral UI state
-    revealedMap: {},
+
+    // Words tab UI state
+    wordView: "card",      // card | list
+    catId: 0,
+    statusFilter: "all",   // all | unlearned | fuzzy | mastered | custom
+    search: "",
+    cardIdx: 0,
+    hidePhonetic: false,
+    showTokenCn: false,
+    selectedTokenIdx: -1,
+    aiExampleLoading: false,
     confirmDelId: null,
-    fcDir: "cn2th",        // cn2th | th2cn
-    fcFlipped: false,
-    fcIndex: 0,
-    fcOrder: [],
-    quizCurrent: null,
-    quizOptions: [],
+
+    // Practice tab UI state
+    pracMode: "listen",    // listen | cn2th | build | flashcard
+    quizCur: null,
+    quizOpts: [],
     quizAnswered: false,
-    quizSelectedId: null,
+    quizPickedId: null,
+    quizRight: 0,
     quizTotal: 0,
-    quizCorrect: 0,
-    quizStreak: 0
+    // Sentence Builder state
+    buildIdx: 0,
+    buildPool: [],         // shuffled blocks [{idx, t, p, m}]
+    buildChosen: [],       // array of pool indices
+    buildChecked: false,
+    buildIsCorrect: false,
+    // Flashcard state
+    fcIdx: 0,
+    fcFlipped: false,
+
+    // Dialogue tab UI state
+    dlgIdx: 0,
+    seqPlaying: false,
+    seqLineIdx: -1
   };
 
   function loadState() {
     var raw = lsGet(STORAGE_KEY);
     if (!raw) return;
     try {
-      var data = JSON.parse(raw);
-      if (data.mastered && typeof data.mastered === "object") state.mastered = data.mastered;
-      if (data.starred && typeof data.starred === "object") state.starred = data.starred;
-      if (Object.prototype.toString.call(data.customVocab) === "[object Array]") state.customVocab = data.customVocab;
-      if (data.deletedIds && typeof data.deletedIds === "object") state.deletedIds = data.deletedIds;
-      if (data.speed) state.speed = Number(data.speed) || 1;
-      if (data.audioMode) state.audioMode = data.audioMode;
-      if (data.geminiKey) state.geminiKey = data.geminiKey;
-      if (data.ghToken) state.ghToken = data.ghToken;
-      if (data.gistId) state.gistId = data.gistId;
-      if (data.updatedAt) state.updatedAt = data.updatedAt;
+      var d = JSON.parse(raw);
+      if (d.mastered && typeof d.mastered === "object") state.mastered = d.mastered;
+      if (d.starred && typeof d.starred === "object") state.starred = d.starred;
+      if (Object.prototype.toString.call(d.customVocab) === "[object Array]") state.customVocab = d.customVocab;
+      if (d.deletedIds && typeof d.deletedIds === "object") state.deletedIds = d.deletedIds;
+      if (d.customExamples && typeof d.customExamples === "object") state.customExamples = d.customExamples;
+      if (Object.prototype.toString.call(d.customDialogues) === "[object Array]") state.customDialogues = d.customDialogues;
+      if (d.speed) state.speed = Number(d.speed) || 1;
+      if (d.audioMode) state.audioMode = d.audioMode;
+      if (d.geminiKey) state.geminiKey = d.geminiKey;
+      if (d.ghToken) state.ghToken = d.ghToken;
+      if (d.gistId) state.gistId = d.gistId;
+      if (d.dailyGoal) state.dailyGoal = Number(d.dailyGoal) || 15;
+      if (d.streakDays) state.streakDays = Number(d.streakDays) || 0;
+      if (d.lastCheckinDate) state.lastCheckinDate = d.lastCheckinDate;
+      var today = getTodayStr();
+      if (d.todayDate === today) {
+        state.todayDate = today;
+        state.todayCount = Number(d.todayCount) || 0;
+      } else {
+        state.todayDate = today;
+        state.todayCount = 0;
+      }
+      if (d.updatedAt) state.updatedAt = d.updatedAt;
     } catch (e) {}
   }
 
@@ -640,11 +705,18 @@
       starred: state.starred,
       customVocab: state.customVocab,
       deletedIds: state.deletedIds,
+      customExamples: state.customExamples,
+      customDialogues: state.customDialogues,
       speed: state.speed,
       audioMode: state.audioMode,
       geminiKey: state.geminiKey,
       ghToken: state.ghToken,
       gistId: state.gistId,
+      dailyGoal: state.dailyGoal,
+      streakDays: state.streakDays,
+      lastCheckinDate: state.lastCheckinDate,
+      todayDate: state.todayDate,
+      todayCount: state.todayCount,
       updatedAt: state.updatedAt
     };
     lsSet(STORAGE_KEY, JSON.stringify(payload));
@@ -653,52 +725,120 @@
     }
   }
 
+  function bumpTodayProgress() {
+    var today = getTodayStr();
+    if (state.todayDate !== today) {
+      state.todayDate = today;
+      state.todayCount = 0;
+    }
+    state.todayCount++;
+    if (state.todayCount >= state.dailyGoal && state.lastCheckinDate !== today) {
+      state.lastCheckinDate = today;
+      state.streakDays = (state.streakDays || 0) + 1;
+      showToast("🎉 达成今日学习目标！连续打卡 " + state.streakDays + " 天");
+    }
+  }
+
   function getAllVocab() {
     return BASE_VOCAB.concat(state.customVocab);
   }
 
-  function getCatName(catId) {
+  function getCatObj(catId) {
     for (var i = 0; i < CATEGORIES.length; i++) {
-      if (CATEGORIES[i].id === catId) return CATEGORIES[i].name;
+      if (CATEGORIES[i].id === catId) return CATEGORIES[i];
     }
-    return "十一、自定义新增";
+    return CATEGORIES[10];
   }
 
   function getFilteredVocab() {
     var all = getAllVocab();
     var q = (state.search || "").trim().toLowerCase();
-    var res = [];
+    var out = [];
     for (var i = 0; i < all.length; i++) {
       var w = all[i];
       if (state.catId !== 0 && w.catId !== state.catId) continue;
-      if (state.statusFilter === "unmastered" && state.mastered[w.id]) continue;
-      if (state.statusFilter === "starred" && !state.starred[w.id]) continue;
+      if (state.statusFilter === "unlearned" && (state.mastered[w.id] || state.starred[w.id])) continue;
+      if (state.statusFilter === "fuzzy" && !state.starred[w.id]) continue;
+      if (state.statusFilter === "mastered" && !state.mastered[w.id]) continue;
       if (state.statusFilter === "custom" && !w.isCustom) continue;
       if (q) {
         var hay = (w.cn + " " + (w.phonetic || "") + " " + w.thai + " " + (w.tip || "")).toLowerCase();
         if (hay.indexOf(q) === -1) continue;
       }
-      res.push(w);
+      out.push(w);
     }
-    return res;
+    return out;
   }
 
-  // Toast helper
-  var toastTimer = null;
-  function showToast(msg) {
-    var el = document.getElementById("toastEl");
-    if (!el) return;
-    el.textContent = msg;
-    el.className = "toast show";
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      el.className = "toast";
-    }, 2400);
+  // Generate or fetch example sentence for any word
+  function getWordExample(w) {
+    if (state.customExamples[w.id]) return state.customExamples[w.id];
+    if (BUILTIN_EXAMPLES[w.id]) return BUILTIN_EXAMPLES[w.id];
+    // Smart contextual sentence template based on category so EVERY word has a sentence immediately
+    var th = w.thai;
+    var ph = w.phonetic || "";
+    var cn = w.cn;
+    if (w.catId === 1) {
+      return {
+        thai: "อันนี้คือ" + th + "ครับ",
+        cn: "这个是" + cn + "。",
+        tokens: [
+          {t: "อันนี้", p: "安 尼", m: "这个"},
+          {t: "คือ", p: "柯", m: "是"},
+          {t: th, p: ph, m: cn},
+          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
+        ]
+      };
+    } else if (w.catId === 3) {
+      return {
+        thai: "เอา" + th + "หนึ่งที่ครับ",
+        cn: "要一份" + cn + "。",
+        tokens: [
+          {t: "เอา", p: "奥", m: "要"},
+          {t: th, p: ph, m: cn},
+          {t: "หนึ่งที่", p: "nùeng thîi", m: "一份"},
+          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
+        ]
+      };
+    } else if (w.catId === 4) {
+      return {
+        thai: "ตอนนี้กำลัง" + th + "ครับ",
+        cn: "现在正在" + cn + "。",
+        tokens: [
+          {t: "ตอนนี้", p: "东 尼", m: "现在"},
+          {t: "กำลัง", p: "肛 m -lang", m: "正在"},
+          {t: th, p: ph, m: cn},
+          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
+        ]
+      };
+    } else if (w.catId === 6) {
+      return {
+        thai: "คนนี้คือ" + th + "ของผมครับ",
+        cn: "这位是我的" + cn + "。",
+        tokens: [
+          {t: "คนนี้", "p": "坤 尼", "m": "这位"},
+          {t: "คือ", p: "柯", m: "是"},
+          {t: th, p: ph, m: cn},
+          {t: "ของผม", p: "孔 po", m: "我的"},
+          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
+        ]
+      };
+    }
+    return {
+      thai: "คำว่า " + th + " พูดบ่อยมากครับ",
+      cn: "“" + cn + "”这个词在泰国很常说。",
+      tokens: [
+        {t: "คำว่า", p: "kham wâa", m: "词语"},
+        {t: th, p: ph, m: cn},
+        {t: "พูดบ่อย", p: "phûut bòi", m: "常说"},
+        {t: "มากครับ", p: "mâak khráp", m: "非常"}
+      ]
+    };
   }
 
-  function escHtml(str) {
-    if (str === null || str === undefined) return "";
-    return String(str)
+  function escHtml(s) {
+    if (s === null || s === undefined) return "";
+    return String(s)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -706,58 +846,66 @@
       .replace(/'/g, "&#39;");
   }
 
-  // --- Audio Engine (System SpeechSynthesis + Online Thai Audio Fallback) ---
-  var onlineAudioEl = null;
-  var speakTimer = null;
-
-  function hasThaiSystemVoice() {
-    if (!("speechSynthesis" in window)) return false;
-    try {
-      var voices = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("th") === 0) {
-          return true;
-        }
-      }
-    } catch (e) {}
-    return false;
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toastEl");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "toast show";
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = "toast"; }, 2400);
   }
 
-  function playOnlineThai(text) {
+  // --- Audio Engine (System Speech + Online Thai TTS + Sequential Dialogue Player) ---
+  var onlineAudio = null;
+  var speakTimer = null;
+  var seqTimer = null;
+
+  function stopAllAudio() {
+    state.seqPlaying = false;
+    state.seqLineIdx = -1;
+    if (speakTimer) clearTimeout(speakTimer);
+    if (seqTimer) clearTimeout(seqTimer);
+    try { if (onlineAudio) onlineAudio.pause(); } catch (e) {}
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  function playOnlineThai(text, onEnd) {
     try {
-      if (!onlineAudioEl) {
-        onlineAudioEl = new Audio();
-      }
-      onlineAudioEl.pause();
-      var url = "https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q=" + encodeURIComponent(text);
-      onlineAudioEl.src = url;
-      onlineAudioEl.playbackRate = state.speed;
-      var p = onlineAudioEl.play();
+      if (!onlineAudio) onlineAudio = new Audio();
+      onlineAudio.pause();
+      onlineAudio.onended = function () { if (onEnd) onEnd(); };
+      onlineAudio.onerror = function () {
+        if (onEnd) onEnd();
+        else showToast("音频播放失败，请检查音量或网络");
+      };
+      onlineAudio.src = "https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q=" + encodeURIComponent(text);
+      onlineAudio.playbackRate = state.speed;
+      var p = onlineAudio.play();
       if (p && typeof p.catch === "function") {
         p.catch(function () {
-          showToast("音频播放失败，请检查音量或网络");
+          if (onEnd) onEnd();
+          else showToast("请先轻触屏幕以允许声音播放");
         });
       }
     } catch (e) {
-      showToast("当前设备暂不支持在线音频播放");
+      if (onEnd) onEnd();
     }
   }
 
-  function speakThai(text) {
+  function speakThai(text, onEnd) {
     if (!text) return;
     if (speakTimer) clearTimeout(speakTimer);
-    try {
-      if (onlineAudioEl) onlineAudioEl.pause();
-    } catch (e) {}
+    try { if (onlineAudio) onlineAudio.pause(); } catch (e) {}
 
     if (state.audioMode === "online") {
-      playOnlineThai(text);
+      playOnlineThai(text, onEnd);
       return;
     }
 
     var canSpeech = ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined");
     if (!canSpeech) {
-      playOnlineThai(text);
+      playOnlineThai(text, onEnd);
       return;
     }
 
@@ -772,7 +920,7 @@
     }
 
     if (state.audioMode === "auto" && voices.length > 0 && !thVoice) {
-      playOnlineThai(text);
+      playOnlineThai(text, onEnd);
       return;
     }
 
@@ -783,21 +931,58 @@
         u.lang = "th-TH";
         u.rate = state.speed;
         if (thVoice) u.voice = thVoice;
+        u.onend = function () { if (onEnd) onEnd(); };
         u.onerror = function () {
-          if (state.audioMode === "auto") playOnlineThai(text);
+          if (state.audioMode === "auto") playOnlineThai(text, onEnd);
+          else if (onEnd) onEnd();
         };
         window.speechSynthesis.speak(u);
       } catch (e) {
-        if (state.audioMode === "auto") playOnlineThai(text);
+        if (state.audioMode === "auto") playOnlineThai(text, onEnd);
+        else if (onEnd) onEnd();
       }
     }, 60);
   }
 
-  // --- AI Translation Engine (Gemini Key Optional + Built-in Free Keyless Engine) ---
+  function playDialogueSequence() {
+    var allDlgs = DIALOGUES_DATA.concat(state.customDialogues);
+    var dlg = allDlgs[state.dlgIdx] || allDlgs[0];
+    if (!dlg || !dlg.lines || dlg.lines.length === 0) return;
+
+    if (state.seqPlaying) {
+      stopAllAudio();
+      renderMain();
+      return;
+    }
+
+    state.seqPlaying = true;
+    state.seqLineIdx = 0;
+    renderMain();
+
+    function stepLine(idx) {
+      if (!state.seqPlaying || idx >= dlg.lines.length) {
+        state.seqPlaying = false;
+        state.seqLineIdx = -1;
+        renderMain();
+        return;
+      }
+      state.seqLineIdx = idx;
+      renderMain();
+      speakThai(dlg.lines[idx].thai, function () {
+        if (!state.seqPlaying) return;
+        seqTimer = setTimeout(function () {
+          stepLine(idx + 1);
+        }, 550);
+      });
+    }
+    stepLine(0);
+  }
+
+  // --- Network / Gemini AI / GitHub Gist Sync ---
   function xhrJson(method, url, headers, bodyObj, timeoutMs, cb) {
     var xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
-    xhr.timeout = timeoutMs || 12000;
+    xhr.timeout = timeoutMs || 14000;
     if (headers) {
       for (var k in headers) {
         if (headers.hasOwnProperty(k)) xhr.setRequestHeader(k, headers[k]);
@@ -806,213 +991,198 @@
     xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            cb(null, JSON.parse(xhr.responseText));
-          } catch (e) {
-            cb(new Error("响应解析失败"));
-          }
+          try { cb(null, JSON.parse(xhr.responseText)); }
+          catch (e) { cb(new Error("解析失败")); }
         } else {
           cb(new Error("HTTP " + xhr.status));
         }
       }
     };
-    xhr.ontimeout = function () { cb(new Error("请求超时")); };
-    xhr.onerror = function () { cb(new Error("网络连接失败")); };
+    xhr.ontimeout = function () { cb(new Error("超时")); };
+    xhr.onerror = function () { cb(new Error("网络错误")); };
     xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
   }
 
-  function callGeminiTranslate(cnText, modelName, cb) {
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + encodeURIComponent(state.geminiKey);
-    var prompt = "将中文「" + cnText + "」翻译为泰国曼谷日常地道口语泰文。严格只返回纯 JSON 对象（不要 markdown 代码块），包含三个字段：" +
-      "thai（标准泰文）, phonetic（贴合中国学习者习惯的易读谐音/拼音注音）, tip（不超过20字的实用口语提示）。";
-    var body = {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2 }
-    };
-    xhrJson("POST", url, { "Content-Type": "application/json" }, body, 12000, function (err, res) {
-      if (err) return cb(err);
-      try {
-        var txt = res.candidates[0].content.parts[0].text || "";
-        txt = txt.replace(/```json/gi, "").replace(/```/g, "").trim();
-        var s = txt.indexOf("{");
-        var e = txt.lastIndexOf("}");
-        if (s !== -1 && e !== -1) txt = txt.slice(s, e + 1);
-        var parsed = JSON.parse(txt);
-        if (!parsed.thai) return cb(new Error("未返回泰文"));
-        cb(null, {
-          thai: String(parsed.thai).trim(),
-          phonetic: String(parsed.phonetic || "").trim(),
-          tip: String(parsed.tip || "").trim(),
-          source: "Gemini AI"
-        });
-      } catch (e) {
-        cb(new Error("AI 返回格式异常"));
-      }
-    });
-  }
-
-  function callFreeGoogleTranslate(cnText, cb) {
-    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=th&dt=t&dt=rm&q=" + encodeURIComponent(cnText);
-    xhrJson("GET", url, null, null, 10000, function (err, data) {
-      if (err || !data || !data[0]) return cb(err || new Error("翻译失败"));
-      var thaiParts = [];
-      var romParts = [];
-      for (var i = 0; i < data[0].length; i++) {
-        var seg = data[0][i];
-        if (seg && seg[0]) thaiParts.push(seg[0]);
-        if (seg && seg[2]) romParts.push(seg[2]);
-      }
-      var thai = thaiParts.join("").trim();
-      var rom = romParts.join(" ").trim();
-      if (!thai) return cb(new Error("空结果"));
-      cb(null, {
-        thai: thai,
-        phonetic: rom,
-        tip: "免费即时翻译（可在设置填入免费 Gemini Key 获得中文谐音）",
-        source: "免费即时翻译"
+  function callGeminiPrompt(promptText, cb) {
+    if (!state.geminiKey) return cb(new Error("未配置 Gemini Key"));
+    function tryModel(model, fallbackModel) {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(state.geminiKey);
+      var body = {
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { temperature: 0.25 }
+      };
+      xhrJson("POST", url, { "Content-Type": "application/json" }, body, 15000, function (err, res) {
+        if (err) {
+          if (fallbackModel) return tryModel(fallbackModel, null);
+          return cb(err);
+        }
+        try {
+          var txt = res.candidates[0].content.parts[0].text || "";
+          txt = txt.replace(new RegExp("\\x60\\x60\\x60json", "gi"), "").replace(new RegExp("\\x60\\x60\\x60", "g"), "").trim();
+          var s = txt.indexOf("{");
+          var e = txt.lastIndexOf("}");
+          if (s !== -1 && e !== -1) txt = txt.slice(s, e + 1);
+          cb(null, JSON.parse(txt));
+        } catch (e) {
+          cb(new Error("格式解析异常"));
+        }
       });
-    });
+    }
+    tryModel("gemini-2.5-flash", "gemini-2.0-flash");
   }
 
-  function callMyMemoryTranslate(cnText, cb) {
-    var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(cnText) + "&langpair=zh-CN|th";
-    xhrJson("GET", url, null, null, 10000, function (err, data) {
-      if (err || !data || !data.responseData || !data.responseData.translatedText) {
-        return cb(err || new Error("备用翻译失败"));
-      }
-      cb(null, {
-        thai: String(data.responseData.translatedText).trim(),
-        phonetic: "",
-        tip: "备用免费翻译",
-        source: "MyMemory"
-      });
-    });
-  }
-
-  function runAiTranslate() {
+  function runAiTranslateWord() {
     var cnEl = document.getElementById("addCn");
     var msgEl = document.getElementById("aiTransMsg");
     var btnEl = document.getElementById("aiTransBtn");
     var cnText = (cnEl.value || "").trim();
-    if (!cnText) {
-      showToast("请先输入中文单词或句子");
-      cnEl.focus();
-      return;
-    }
+    if (!cnText) { showToast("请先输入中文词条"); cnEl.focus(); return; }
 
     btnEl.disabled = true;
     btnEl.textContent = "翻译中...";
-    msgEl.style.color = "#4F46E5";
-    msgEl.textContent = state.geminiKey ? "正在调用 Gemini AI 生成地道口语与谐音..." : "正在自动翻译泰文与读音...";
+    msgEl.textContent = "正在生成地道泰语、谐音与造句...";
 
-    function onDone(res) {
+    function finish(thai, phonetic, tip, exampleObj, srcName) {
       btnEl.disabled = false;
       btnEl.textContent = "✨ AI翻译";
-      document.getElementById("addThai").value = res.thai || "";
-      if (res.phonetic) document.getElementById("addPhonetic").value = res.phonetic;
-      if (res.tip && !document.getElementById("addTip").value) {
-        document.getElementById("addTip").value = res.tip;
-      }
-      msgEl.style.color = "#059669";
-      msgEl.textContent = "翻译完成（来源：" + res.source + "），已自动试听";
-      if (res.thai) speakThai(res.thai);
-    }
-
-    function onAllFail() {
-      btnEl.disabled = false;
-      btnEl.textContent = "✨ AI翻译";
-      msgEl.style.color = "#DC2626";
-      msgEl.textContent = "自动翻译请求失败，请检查网络连接或手动填写泰文。";
-    }
-
-    function fallbackChain() {
-      callFreeGoogleTranslate(cnText, function (err, res) {
-        if (!err && res) return onDone(res);
-        callMyMemoryTranslate(cnText, function (err2, res2) {
-          if (!err2 && res2) return onDone(res2);
-          onAllFail();
-        });
-      });
+      document.getElementById("addThai").value = thai;
+      if (phonetic) document.getElementById("addPhonetic").value = phonetic;
+      if (tip && !document.getElementById("addTip").value) document.getElementById("addTip").value = tip;
+      window._pendingNewExample = exampleObj || null;
+      msgEl.textContent = "翻译完成（" + srcName + "），已自动试听";
+      speakThai(thai);
     }
 
     if (state.geminiKey) {
-      callGeminiTranslate(cnText, "gemini-2.5-flash", function (err, res) {
-        if (!err && res) return onDone(res);
-        callGeminiTranslate(cnText, "gemini-2.0-flash", function (err2, res2) {
-          if (!err2 && res2) return onDone(res2);
-          fallbackChain();
-        });
+      var prompt = "将中文「" + cnText + "」翻译为泰国曼谷日常地道口语泰文，并造一个实用短句。严格返回纯 JSON 对象：" +
+        '{"thai":"标准泰文","phonetic":"适合中国人的易读谐音","tip":"不超过18字口语提示","exThai":"泰文例句","exCn":"例句中文","tokens":[{"t":"泰文词","p":"谐音","m":"词义"}]}';
+      callGeminiPrompt(prompt, function (err, obj) {
+        if (!err && obj && obj.thai) {
+          var exObj = null;
+          if (obj.exThai && obj.exCn) {
+            exObj = {
+              thai: String(obj.exThai).trim(),
+              cn: String(obj.exCn).trim(),
+              tokens: Object.prototype.toString.call(obj.tokens) === "[object Array]" ? obj.tokens : [{t: obj.exThai, p: obj.phonetic || "", m: obj.exCn}]
+            };
+          }
+          finish(String(obj.thai).trim(), String(obj.phonetic || "").trim(), String(obj.tip || "").trim(), exObj, "Gemini AI");
+        } else {
+          freeTranslateFallback(cnText, finish, btnEl, msgEl);
+        }
       });
     } else {
-      fallbackChain();
+      freeTranslateFallback(cnText, finish, btnEl, msgEl);
     }
   }
 
-  // --- GitHub Gist Cloud Sync (iPhone <-> iPad) ---
+  function freeTranslateFallback(cnText, finish, btnEl, msgEl) {
+    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=th&dt=t&dt=rm&q=" + encodeURIComponent(cnText);
+    xhrJson("GET", url, null, null, 10000, function (err, data) {
+      if (!err && data && data[0]) {
+        var th = [], rm = [];
+        for (var i = 0; i < data[0].length; i++) {
+          if (data[0][i] && data[0][i][0]) th.push(data[0][i][0]);
+          if (data[0][i] && data[0][i][2]) rm.push(data[0][i][2]);
+        }
+        var thaiStr = th.join("").trim();
+        if (thaiStr) {
+          finish(thaiStr, rm.join(" ").trim(), "填 Gemini Key 可升级地道谐音与定制例句", null, "免费即时翻译");
+          return;
+        }
+      }
+      btnEl.disabled = false;
+      btnEl.textContent = "✨ AI翻译";
+      msgEl.textContent = "翻译失败，请检查网络或手动输入泰文";
+    });
+  }
+
+  function generateAiExampleForWord(w) {
+    if (!state.geminiKey) {
+      showToast("请先在「我的」页面填入免费 Gemini API Key");
+      return;
+    }
+    if (state.aiExampleLoading) return;
+    state.aiExampleLoading = true;
+    renderMain();
+
+    var prompt = "为泰语词「" + w.thai + "」（中文：" + w.cn + "）造一个泰国曼谷日常口语高频短句，并逐词拆分。严格只返回纯 JSON：" +
+      '{"thai":"完整泰文例句","cn":"中文翻译","tokens":[{"t":"泰文词块","p":"中国学习者易读谐音","m":"词块中文义"}]}';
+
+    callGeminiPrompt(prompt, function (err, obj) {
+      state.aiExampleLoading = false;
+      if (err || !obj || !obj.thai) {
+        renderMain();
+        showToast("AI 生成例句失败，请检查网络或 Key");
+        return;
+      }
+      state.customExamples[w.id] = {
+        thai: String(obj.thai).trim(),
+        cn: String(obj.cn || "").trim(),
+        tokens: Object.prototype.toString.call(obj.tokens) === "[object Array]" ? obj.tokens : [{t: obj.thai, p: "", m: obj.cn || ""}]
+      };
+      saveState(true);
+      renderMain();
+      speakThai(state.customExamples[w.id].thai);
+      showToast("✨ 已生成地道曼谷口语例句");
+    });
+  }
+
+  function runGenerateAiDialogue() {
+    var topic = (document.getElementById("dlgTopicInput").value || "").trim();
+    if (!topic) { showToast("请输入场景主题"); return; }
+    if (!state.geminiKey) { showToast("请先在「我的」页面填写 Gemini API Key"); return; }
+
+    var btn = document.getElementById("genDlgBtn");
+    btn.disabled = true;
+    btn.textContent = "AI 正在编写曼谷实战对话...";
+
+    var prompt = "围绕场景「" + topic + "」编写一段 5 句的泰国曼谷地道口语对话（说话人只有“你”和对方角色）。严格返回纯 JSON：" +
+      '{"title":"4-6字场景标题","sub":"一句话场景说明","lines":[{"role":"对方角色名或你","isMe":true或false,"thai":"泰文","ph":"易读中文/拼音谐音","cn":"中文翻译"}]}';
+
+    callGeminiPrompt(prompt, function (err, obj) {
+      btn.disabled = false;
+      btn.textContent = "立即生成场景对话";
+      if (err || !obj || !obj.lines) {
+        showToast("生成失败，请检查网络或 Gemini Key");
+        return;
+      }
+      var newDlg = {
+        id: "cdlg_" + Date.now(),
+        title: String(obj.title || topic).slice(0, 10),
+        sub: String(obj.sub || topic),
+        lines: obj.lines
+      };
+      state.customDialogues.push(newDlg);
+      state.dlgIdx = DIALOGUES_DATA.length + state.customDialogues.length - 1;
+      saveState(true);
+      closeModals();
+      renderMain();
+      showToast("已生成新场景对话");
+    });
+  }
+
+  // --- GitHub Gist Cloud Sync ---
   var syncTimer = null;
   var isSyncing = false;
 
-  function setSyncUI(status, text) {
-    var pill = document.getElementById("syncStatusPill");
-    var txt = document.getElementById("syncStatusText");
-    if (!pill || !txt) return;
-    pill.className = "sync-pill" + (status ? " " + status : "");
-    txt.textContent = text;
+  function setSyncPill(cls, text) {
+    var p = document.getElementById("syncPill");
+    var t = document.getElementById("syncText");
+    if (p) p.className = "sync-chip" + (cls ? " " + cls : "");
+    if (t) t.textContent = text;
   }
 
   function scheduleCloudSync() {
     if (!state.ghToken) return;
     if (syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(function () {
-      syncWithGist(false);
-    }, 1200);
+    syncTimer = setTimeout(function () { syncWithGist(false); }, 1200);
   }
 
-  function mergeRemoteData(remote) {
-    if (!remote || typeof remote !== "object") return;
-    var k;
-    if (remote.deletedIds) {
-      for (k in remote.deletedIds) {
-        if (remote.deletedIds.hasOwnProperty(k)) state.deletedIds[k] = true;
-      }
-    }
-    if (remote.mastered) {
-      for (k in remote.mastered) {
-        if (remote.mastered.hasOwnProperty(k) && remote.mastered[k]) state.mastered[k] = true;
-      }
-    }
-    if (remote.starred) {
-      for (k in remote.starred) {
-        if (remote.starred.hasOwnProperty(k) && remote.starred[k]) state.starred[k] = true;
-      }
-    }
-    // Merge customVocab by id, respecting deletedIds tombstones
-    var map = {};
-    var i, item;
-    for (i = 0; i < state.customVocab.length; i++) {
-      item = state.customVocab[i];
-      if (!state.deletedIds[item.id]) map[item.id] = item;
-    }
-    if (Object.prototype.toString.call(remote.customVocab) === "[object Array]") {
-      for (i = 0; i < remote.customVocab.length; i++) {
-        item = remote.customVocab[i];
-        if (item && item.id && !state.deletedIds[item.id]) {
-          map[item.id] = item;
-        }
-      }
-    }
-    var merged = [];
-    for (k in map) {
-      if (map.hasOwnProperty(k)) merged.push(map[k]);
-    }
-    merged.sort(function (a, b) { return (b.createdAt || b.id) - (a.createdAt || a.id); });
-    state.customVocab = merged;
-  }
-
-  function syncWithGist(showNotify) {
+  function syncWithGist(notify) {
     if (!state.ghToken || isSyncing) return;
     isSyncing = true;
-    setSyncUI("syncing", "云端同步中...");
+    setSyncPill("syncing", "同步中...");
 
     var headers = {
       "Authorization": "token " + state.ghToken,
@@ -1020,464 +1190,754 @@
       "Content-Type": "application/json"
     };
 
-    function pushGist(gistId) {
-      var syncBody = {
+    function mergeRemote(remote) {
+      if (!remote || typeof remote !== "object") return;
+      var k, i, item;
+      if (remote.deletedIds) {
+        for (k in remote.deletedIds) if (remote.deletedIds.hasOwnProperty(k)) state.deletedIds[k] = true;
+      }
+      if (remote.mastered) {
+        for (k in remote.mastered) if (remote.mastered[k]) state.mastered[k] = true;
+      }
+      if (remote.starred) {
+        for (k in remote.starred) if (remote.starred[k]) state.starred[k] = true;
+      }
+      if (remote.customExamples) {
+        for (k in remote.customExamples) {
+          if (remote.customExamples.hasOwnProperty(k) && !state.customExamples[k]) {
+            state.customExamples[k] = remote.customExamples[k];
+          }
+        }
+      }
+      if (remote.streakDays && remote.streakDays > state.streakDays) {
+        state.streakDays = remote.streakDays;
+      }
+      var map = {};
+      for (i = 0; i < state.customVocab.length; i++) {
+        item = state.customVocab[i];
+        if (!state.deletedIds[item.id]) map[item.id] = item;
+      }
+      if (Object.prototype.toString.call(remote.customVocab) === "[object Array]") {
+        for (i = 0; i < remote.customVocab.length; i++) {
+          item = remote.customVocab[i];
+          if (item && item.id && !state.deletedIds[item.id]) map[item.id] = item;
+        }
+      }
+      var arr = [];
+      for (k in map) if (map.hasOwnProperty(k)) arr.push(map[k]);
+      arr.sort(function (a, b) { return (b.createdAt || b.id) - (a.createdAt || a.id); });
+      state.customVocab = arr;
+    }
+
+    function push(gistId) {
+      var bodyObj = {
         mastered: state.mastered,
         starred: state.starred,
         customVocab: state.customVocab,
         deletedIds: state.deletedIds,
+        customExamples: state.customExamples,
+        streakDays: state.streakDays,
+        lastCheckinDate: state.lastCheckinDate,
         updatedAt: Date.now()
       };
-      var filesObj = {};
-      filesObj[GIST_FILENAME] = { content: JSON.stringify(syncBody, null, 2) };
-
+      var files = {};
+      files[GIST_FILENAME] = { content: JSON.stringify(bodyObj, null, 2) };
       var method = gistId ? "PATCH" : "POST";
       var url = gistId ? ("https://api.github.com/gists/" + gistId) : "https://api.github.com/gists";
-      var payload = gistId ? { files: filesObj } : { description: "泰语听说词库跨设备云端同步数据", public: false, files: filesObj };
+      var payload = gistId ? { files: files } : { description: "泰好学泰语词库云端同步", public: false, files: files };
 
       xhrJson(method, url, headers, payload, 12000, function (err, res) {
         isSyncing = false;
         if (err) {
-          setSyncUI("error", "云端同步失败");
-          if (showNotify) showToast("同步失败，请检查 GitHub Token 是否勾选 gist 权限");
+          setSyncPill("error", "同步失败");
+          if (notify) showToast("同步失败，请检查 Token 权限");
           return;
         }
         if (res && res.id) state.gistId = res.id;
         saveState(false);
-        setSyncUI("synced", "云端已同步");
-        renderAll();
-        if (showNotify) showToast("云端同步成功");
+        setSyncPill("synced", "已同步");
+        renderMain();
+        if (notify) showToast("云端已双向同步");
       });
     }
 
-    function fetchGistById(id) {
-      xhrJson("GET", "https://api.github.com/gists/" + id, headers, null, 10000, function (err, gist) {
-        if (err || !gist || !gist.files || !gist.files[GIST_FILENAME]) {
-          // Gist deleted or missing, search again or create new
+    function fetchOne(id) {
+      xhrJson("GET", "https://api.github.com/gists/" + id, headers, null, 10000, function (err, g) {
+        if (err || !g || !g.files || !g.files[GIST_FILENAME]) {
           state.gistId = "";
-          pushGist("");
+          push("");
           return;
         }
-        try {
-          var remote = JSON.parse(gist.files[GIST_FILENAME].content || "{}");
-          mergeRemoteData(remote);
-        } catch (e) {}
-        pushGist(id);
+        try { mergeRemote(JSON.parse(g.files[GIST_FILENAME].content || "{}")); } catch (e) {}
+        push(id);
       });
     }
 
     if (state.gistId) {
-      fetchGistById(state.gistId);
+      fetchOne(state.gistId);
     } else {
       xhrJson("GET", "https://api.github.com/gists?per_page=50", headers, null, 10000, function (err, list) {
         if (err || Object.prototype.toString.call(list) !== "[object Array]") {
           isSyncing = false;
-          setSyncUI("error", "Token 无效或网络失败");
-          if (showNotify) showToast("连接 GitHub 失败，请检查 Token 与网络");
+          setSyncPill("error", "Token无效");
+          if (notify) showToast("连接 GitHub 失败，请检查 Token");
           return;
         }
-        var foundId = "";
+        var found = "";
         for (var i = 0; i < list.length; i++) {
-          if (list[i].files && list[i].files[GIST_FILENAME]) {
-            foundId = list[i].id;
-            break;
-          }
+          if (list[i].files && list[i].files[GIST_FILENAME]) { found = list[i].id; break; }
         }
-        if (foundId) {
-          state.gistId = foundId;
-          fetchGistById(foundId);
-        } else {
-          pushGist("");
-        }
+        if (found) { state.gistId = found; fetchOne(found); }
+        else push("");
       });
     }
   }
 
-  // --- Rendering ---
-  function renderHeader() {
-    var all = getAllVocab();
-    var mCount = 0;
-    var sCount = 0;
-    for (var i = 0; i < all.length; i++) {
-      if (state.mastered[all[i].id]) mCount++;
-      if (state.starred[all[i].id]) sCount++;
+  // --- Sentence Builder Helpers ---
+  function initBuildDrill(idx) {
+    state.buildIdx = ((idx % SENTENCE_DRILLS.length) + SENTENCE_DRILLS.length) % SENTENCE_DRILLS.length;
+    var drill = SENTENCE_DRILLS[state.buildIdx];
+    var pool = [];
+    for (var i = 0; i < drill.blocks.length; i++) {
+      pool.push({
+        idx: i,
+        t: drill.blocks[i].t,
+        p: drill.blocks[i].p,
+        m: drill.blocks[i].m
+      });
     }
-    var sumEl = document.getElementById("statSummary");
-    if (sumEl) sumEl.textContent = "已掌握 " + mCount + " / " + all.length + " · 重点 " + sCount;
-
-    var pct = all.length ? Math.round((mCount / all.length) * 100) : 0;
-    var pf = document.getElementById("progressFill");
-    if (pf) pf.style.width = pct + "%";
-
-    // Speed active state
-    var speedBtns = document.querySelectorAll("#speedGroup .speed-btn");
-    for (var j = 0; j < speedBtns.length; j++) {
-      var sp = Number(speedBtns[j].getAttribute("data-speed"));
-      speedBtns[j].className = "speed-btn" + (sp === state.speed ? " active" : "");
+    // Shuffle until different from original order
+    for (var j = pool.length - 1; j > 0; j--) {
+      var r = Math.floor(Math.random() * (j + 1));
+      var tmp = pool[j]; pool[j] = pool[r]; pool[r] = tmp;
     }
-
-    // Mode tabs
-    var modeBtns = document.querySelectorAll("#modeTabs .mode-tab");
-    for (var m = 0; m < modeBtns.length; m++) {
-      var md = modeBtns[m].getAttribute("data-mode");
-      modeBtns[m].className = "mode-tab" + (md === state.mode ? " active" : "");
-    }
-
-    if (!state.ghToken) {
-      setSyncUI("", "本地已保存");
-    }
+    state.buildPool = pool;
+    state.buildChosen = [];
+    state.buildChecked = false;
+    state.buildIsCorrect = false;
   }
 
-  function renderCatBar() {
+  // --- Render Views ---
+  function updateNavAndHeader() {
+    var navBtns = document.querySelectorAll("#bottomNav .nav-btn");
+    for (var i = 0; i < navBtns.length; i++) {
+      var t = navBtns[i].getAttribute("data-tab");
+      navBtns[i].className = "nav-btn" + (t === state.tab ? " active" : "");
+    }
+    var today = getTodayStr();
+    var ckBtn = document.getElementById("topCheckinBtn");
+    if (ckBtn) {
+      ckBtn.textContent = (state.lastCheckinDate === today) ? ("已打卡 " + state.streakDays + "天") : "打卡";
+    }
+    if (!state.ghToken) setSyncPill("", "本地已存");
+  }
+
+  function renderStudyTab() {
     var all = getAllVocab();
-    var counts = {};
+    var mCnt = 0, fCnt = 0;
     for (var i = 0; i < all.length; i++) {
-      var cid = all[i].catId;
-      counts[cid] = (counts[cid] || 0) + 1;
+      if (state.mastered[all[i].id]) mCnt++;
+      else if (state.starred[all[i].id]) fCnt++;
     }
+    var uCnt = all.length - mCnt - fCnt;
+    if (uCnt < 0) uCnt = 0;
+    var goalPct = Math.min(100, Math.round((state.todayCount / state.dailyGoal) * 100));
 
-    var html = '<button type="button" class="cat-pill' + (state.catId === 0 ? ' active' : '') +
-      '" data-action="set-cat" data-cat="0">全部<span class="cat-count">' + all.length + '</span></button>';
+    var html = '';
+    // Daily Progress Card (IMG_4668 style)
+    html += '<div class="card">';
+    html += '<div class="goal-header"><div>';
+    html += '<div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">今日学习进度</div>';
+    html += '<div class="goal-big">' + state.todayCount + '<span>/ ' + state.dailyGoal + ' 词</span></div>';
+    html += '</div>';
+    html += '<button type="button" class="streak-pill" data-action="checkin">🔥 连续打卡 ' + state.streakDays + ' 天</button>';
+    html += '</div>';
+    html += '<div class="pbar" style="margin-top:12px;"><div class="pbar-fill" style="width:' + goalPct + '%;"></div></div>';
+    html += '<div class="dash-cta-grid">';
+    html += '<button type="button" class="btn btn-terra" data-action="start-study-cards">▷ 继续刷词卡</button>';
+    html += '<button type="button" class="btn btn-sage" data-action="start-listen-quiz">🎧 听音辨义练习</button>';
+    html += '</div></div>';
 
-    // Put custom category right after All if user has custom words
-    if (counts[11] > 0) {
-      html += '<button type="button" class="cat-pill' + (state.catId === 11 ? ' active' : '') +
-        '" data-action="set-cat" data-cat="11">✨ 自定义新增<span class="cat-count">' + counts[11] + '</span></button>';
-    }
+    // Three Status Tiles
+    html += '<div class="stat-trio">';
+    html += '<button type="button" class="stat-tile" data-action="jump-filter" data-status="mastered">';
+    html += '<div class="stat-val" style="color:var(--sage);">' + mCnt + '</div><div class="stat-name">已掌握</div></button>';
+    html += '<button type="button" class="stat-tile" data-action="jump-filter" data-status="fuzzy">';
+    html += '<div class="stat-val" style="color:var(--amber);">' + fCnt + '</div><div class="stat-name">模糊待复习</div></button>';
+    html += '<button type="button" class="stat-tile" data-action="jump-filter" data-status="unlearned">';
+    html += '<div class="stat-val" style="color:var(--text);">' + uCnt + '</div><div class="stat-name">未学习</div></button>';
+    html += '</div>';
+
+    // Quick Sentence Builder Banner
+    html += '<div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">';
+    html += '<div><div style="font-size:14.5px;font-weight:800;">🧩 泰语造句组句训练</div>';
+    html += '<div style="font-size:12px;color:var(--sub);">把你的高频词拼成地道曼谷短句，逐词听发音</div></div>';
+    html += '<button type="button" class="btn btn-terra btn-sm" data-action="start-build">去造句 →</button>';
+    html += '</div>';
+
+    // Scene Progress List
+    html += '<div class="card">';
+    html += '<div class="section-title"><span>场景进度（共 ' + all.length + ' 词）</span>';
+    html += '<button type="button" class="btn btn-soft btn-sm" data-action="open-add">+ 添加新词</button></div>';
 
     for (var c = 0; c < CATEGORIES.length; c++) {
       var cat = CATEGORIES[c];
-      if (cat.id === 11) continue;
-      var cnt = counts[cat.id] || 0;
-      html += '<button type="button" class="cat-pill' + (state.catId === cat.id ? ' active' : '') +
-        '" data-action="set-cat" data-cat="' + cat.id + '">' + escHtml(cat.name) +
-        '<span class="cat-count">' + cnt + '</span></button>';
+      var catTotal = 0, catDone = 0;
+      for (var j = 0; j < all.length; j++) {
+        if (all[j].catId === cat.id) {
+          catTotal++;
+          if (state.mastered[all[j].id]) catDone++;
+        }
+      }
+      if (cat.id === 11 && catTotal === 0) continue;
+      var cpct = catTotal ? Math.round((catDone / catTotal) * 100) : 0;
+      html += '<div class="scene-row" data-action="jump-cat" data-cat="' + cat.id + '">';
+      html += '<div class="scene-top"><span>' + escHtml(cat.name) + '</span><span class="scene-num">' + catDone + ' / ' + catTotal + '</span></div>';
+      html += '<div class="pbar" style="height:6px;background:#E6DEC8;"><div class="pbar-fill sage" style="width:' + cpct + '%;"></div></div>';
+      html += '</div>';
     }
-    document.getElementById("catBar").innerHTML = html;
-  }
-
-  function renderListMode() {
-    var items = getFilteredVocab();
-    var html = '';
-
-    html += '<div class="filter-bar">';
-    html += '<div class="filter-row">';
-    var statuses = [
-      { k: "all", label: "全部" },
-      { k: "unmastered", label: "未掌握" },
-      { k: "starred", label: "重点/错题" },
-      { k: "custom", label: "自定义(" + state.customVocab.length + ")" }
-    ];
-    for (var s = 0; s < statuses.length; s++) {
-      html += '<button type="button" class="status-pill' + (state.statusFilter === statuses[s].k ? ' active' : '') +
-        '" data-action="set-status" data-status="' + statuses[s].k + '">' + statuses[s].label + '</button>';
-    }
-    html += '<span class="match-count">匹配 ' + items.length + ' 词</span>';
     html += '</div>';
 
-    html += '<input type="search" class="search-input" id="searchInput" placeholder="搜索中文、个人谐音笔记或泰文..." value="' + escHtml(state.search) + '">';
+    return html;
+  }
 
-    html += '<div class="toggle-row">';
-    html += '<button type="button" class="toggle-chip' + (state.hidePhonetic ? ' on' : '') +
-      '" data-action="toggle-ph">' + (state.hidePhonetic ? '☑ ' : '☐ ') + '隐藏谐音（脱离拐杖）</button>';
-    html += '<button type="button" class="toggle-chip' + (state.hideChinese ? ' on' : '') +
-      '" data-action="toggle-cn">' + (state.hideChinese ? '☑ ' : '☐ ') + '隐藏中文（盲听自测）</button>';
+  function renderWordsTab() {
+    var items = getFilteredVocab();
+    var all = getAllVocab();
+    var html = '';
+
+    html += '<input type="search" class="search-box" id="wordSearchInput" placeholder="🔍 搜索泰语、中文或你的谐音笔记..." value="' + escHtml(state.search) + '">';
+
+    // Category Pills
+    html += '<div class="pill-scroll">';
+    html += '<button type="button" class="pill-item' + (state.catId === 0 ? ' active' : '') + '" data-action="set-cat" data-cat="0">全部 (' + all.length + ')</button>';
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      var cat = CATEGORIES[c];
+      var cnt = 0;
+      for (var k = 0; k < all.length; k++) if (all[k].catId === cat.id) cnt++;
+      if (cat.id === 11 && cnt === 0) continue;
+      html += '<button type="button" class="pill-item' + (state.catId === cat.id ? ' active' : '') + '" data-action="set-cat" data-cat="' + cat.id + '">' + cat.icon + ' ' + escHtml(cat.short) + ' (' + cnt + ')</button>';
+    }
+    html += '</div>';
+
+    // Sub Toolbar
+    html += '<div class="sub-toolbar">';
+    html += '<div style="display:flex;gap:5px;flex-wrap:wrap;">';
+    var fList = [
+      {k: "all", l: "全部"},
+      {k: "unlearned", l: "未学"},
+      {k: "fuzzy", l: "模糊"},
+      {k: "mastered", l: "已掌握"}
+    ];
+    for (var f = 0; f < fList.length; f++) {
+      html += '<button type="button" class="chip-toggle' + (state.statusFilter === fList[f].k ? ' on' : '') + '" data-action="set-status" data-status="' + fList[f].k + '">' + fList[f].l + '</button>';
+    }
+    html += '</div>';
+
+    html += '<div style="display:flex;gap:5px;">';
+    html += '<button type="button" class="chip-toggle' + (state.hidePhonetic ? ' on' : '') + '" data-action="toggle-ph">' + (state.hidePhonetic ? '显示谐音' : '隐藏谐音') + '</button>';
+    html += '<button type="button" class="chip-toggle" data-action="toggle-word-view">' + (state.wordView === 'card' ? '☰ 列表' : '🗂️ 词卡') + '</button>';
     html += '</div></div>';
 
     if (items.length === 0) {
-      html += '<div class="empty-box">当前筛选条件下没有词条，可以切换分类或清空搜索框试试。</div>';
-    } else {
-      html += '<div class="vocab-grid">';
-      for (var i = 0; i < items.length; i++) {
-        var w = items[i];
-        var isM = !!state.mastered[w.id];
-        var isS = !!state.starred[w.id];
-        var isRev = !!state.revealedMap[w.id];
-        var cnClass = "word-cn" + (state.hideChinese ? (" masked" + (isRev ? " revealed" : "")) : "");
+      html += '<div class="card" style="text-align:center;color:var(--sub);padding:34px 16px;">当前筛选下暂无词条，可切换分类或点击右上角添加新词。</div>';
+      return html;
+    }
 
-        html += '<div class="word-card' + (isM ? ' is-mastered' : '') + (isS ? ' is-starred' : '') + '">';
-        html += '<div class="word-head"><div class="word-cn-wrap">';
-        html += '<div class="' + cnClass + '" data-action="reveal-cn" data-id="' + w.id + '">' + escHtml(w.cn) + '</div>';
-        html += '<div class="badge-row">';
-        if (state.catId === 0) {
-          html += '<span class="cat-tag">' + escHtml(getCatName(w.catId)) + '</span>';
+    if (state.wordView === "card") {
+      if (state.cardIdx >= items.length) state.cardIdx = 0;
+      if (state.cardIdx < 0) state.cardIdx = items.length - 1;
+      var w = items[state.cardIdx];
+      var catObj = getCatObj(w.catId);
+      var isM = !!state.mastered[w.id];
+      var isF = !!state.starred[w.id];
+      var ex = getWordExample(w);
+
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--sub);">';
+      html += '<span>' + escHtml(catObj.name) + ' 词卡</span>';
+      html += '<span>' + (state.cardIdx + 1) + ' / ' + items.length + '</span></div>';
+
+      html += '<div class="study-card">';
+      html += '<div class="study-card-top">';
+      html += '<span class="cat-chip">' + catObj.icon + ' ' + escHtml(catObj.short) + '</span>';
+      html += '<div style="display:flex;align-items:center;gap:6px;">';
+      html += '<span class="status-badge' + (isM ? ' mastered' : (isF ? ' fuzzy' : '')) + '">' + (isM ? '已掌握' : (isF ? '模糊待复习' : '未学')) + '</span>';
+      html += '<button type="button" style="font-size:18px;padding:2px 4px;" data-action="toggle-fuzzy" data-id="' + w.id + '">' + (isF ? '❤️' : '🤍') + '</button>';
+      html += '</div></div>';
+
+      // Sage Green Hero Box (IMG_4664)
+      html += '<div class="thai-hero-box" data-action="speak" data-thai="' + escHtml(w.thai) + '">';
+      html += '<div class="thai-hero-text"><span>' + escHtml(w.thai) + '</span><span style="font-size:22px;">🔊</span></div>';
+      html += '</div>';
+
+      if (!state.hidePhonetic) {
+        html += '<div class="hero-ph">' + escHtml(w.phonetic || "（原笔记未填谐音）") + '</div>';
+      }
+      html += '<div class="hero-cn">' + escHtml(w.cn) + '</div>';
+      if (w.tip) {
+        html += '<div class="hero-tip">💡 ' + escHtml(w.tip) + '</div>';
+      }
+
+      // Interactive Example Sentence Breakdown Box (IMG_4664)
+      html += '<div class="example-box">';
+      html += '<div class="example-head">';
+      html += '<span>例句造句 · 点击单词听发音</span>';
+      html += '<div style="display:flex;gap:6px;">';
+      html += '<button type="button" class="chip-toggle' + (state.showTokenCn ? ' on' : '') + '" style="padding:3px 9px;font-size:11.5px;" data-action="toggle-token-cn">' + (state.showTokenCn ? '隐藏词义' : '逐词释义') + '</button>';
+      html += '<button type="button" class="chip-toggle" style="padding:3px 9px;font-size:11.5px;color:var(--terra);" data-action="ai-gen-example" data-id="' + w.id + '">' + (state.aiExampleLoading ? '生成中...' : '✨ AI新例句') + '</button>';
+      html += '</div></div>';
+
+      html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">';
+      html += '<div class="token-wrap">';
+      for (var tk = 0; tk < ex.tokens.length; tk++) {
+        var tok = ex.tokens[tk];
+        var showMean = state.showTokenCn || (state.selectedTokenIdx === tk);
+        html += '<button type="button" class="token-chip' + (state.selectedTokenIdx === tk ? ' selected' : '') + '" data-action="tap-token" data-idx="' + tk + '" data-thai="' + escHtml(tok.t) + '">';
+        html += '<span class="tk-th">' + escHtml(tok.t) + '</span>';
+        if (!state.hidePhonetic && tok.p) html += '<span class="tk-ph">' + escHtml(tok.p) + '</span>';
+        if (showMean && tok.m) html += '<span class="tk-cn">' + escHtml(tok.m) + '</span>';
+        html += '</button>';
+      }
+      html += '</div>';
+      html += '<button type="button" class="btn btn-sage btn-sm" style="flex-shrink:0;padding:10px;" data-action="speak" data-thai="' + escHtml(ex.thai) + '">🔊</button>';
+      html += '</div>';
+
+      html += '<div style="font-size:11.5px;color:var(--muted);margin-top:8px;">点击单个泰语词块听读音并查看该词释义</div>';
+      html += '<div class="example-cn">' + escHtml(ex.cn) + '</div>';
+      html += '</div>';
+
+      // Bottom Learning Actions
+      html += '<div class="card-action-bar">';
+      html += '<button type="button" class="btn ' + (isM ? 'btn-sage-solid' : 'btn-sage') + ' btn-sm" data-action="mark-mastered" data-id="' + w.id + '">' + (isM ? '✓ 已掌握' : '✓ 掌握了') + '</button>';
+      html += '<button type="button" class="btn ' + (isF ? 'btn-terra' : 'btn-soft') + ' btn-sm" data-action="mark-fuzzy" data-id="' + w.id + '">' + (isF ? '★ 已标模糊' : '☆ 模糊重练') + '</button>';
+      html += '<button type="button" class="btn btn-outline btn-sm" data-action="speak" data-thai="' + escHtml(w.thai) + '">🔊 再听一遍</button>';
+      html += '</div>';
+
+      if (w.isCustom) {
+        html += '<div style="margin-top:10px;text-align:right;">';
+        if (state.confirmDelId === w.id) {
+          html += '<button type="button" class="btn btn-sm" style="background:var(--red);color:#fff;" data-action="confirm-del" data-id="' + w.id + '">确认删除此自定义词</button>';
+        } else {
+          html += '<button type="button" class="btn btn-sm" style="color:var(--red);" data-action="ask-del" data-id="' + w.id + '">删除自定义词</button>';
         }
-        if (w.isCustom) {
-          html += '<span class="custom-tag">自定义</span>';
-        }
-        html += '</div></div>';
-        html += '<button type="button" class="speak-btn" data-action="speak" data-thai="' + escHtml(w.thai) + '" aria-label="朗读">🔊</button>';
         html += '</div>';
+      }
 
-        html += '<div class="word-thai">' + escHtml(w.thai) + '</div>';
-
-        var phText = (w.phonetic && w.phonetic.length > 0) ? w.phonetic : "（原笔记未填谐音）";
-        html += '<div class="word-phonetic' + (state.hidePhonetic ? ' hidden-ph' : '') + '">' + escHtml(phText) + '</div>';
-
-        if (w.tip) {
-          html += '<div class="word-tip">💡 ' + escHtml(w.tip) + '</div>';
+      html += '<div class="card-nav-bar">';
+      html += '<button type="button" class="btn btn-soft" data-action="prev-word">← 上一词</button>';
+      html += '<button type="button" class="btn btn-terra" data-action="next-word">下一词 →</button>';
+      html += '</div></div>';
+    } else {
+      // List Mode
+      html += '<div class="list-grid" id="wordListGrid">';
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var m2 = !!state.mastered[item.id];
+        var f2 = !!state.starred[item.id];
+        html += '<div class="mini-card">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">';
+        html += '<div style="cursor:pointer;flex:1;" data-action="open-word-card" data-idx="' + i + '">';
+        html += '<div style="font-size:16px;font-weight:800;">' + escHtml(item.cn) + '</div>';
+        html += '<div style="font-size:19px;font-weight:800;color:var(--sage);margin-top:2px;">' + escHtml(item.thai) + '</div>';
+        if (!state.hidePhonetic && item.phonetic) {
+          html += '<div style="font-size:13px;color:var(--sub);font-weight:600;margin-top:2px;">' + escHtml(item.phonetic) + '</div>';
         }
-
-        html += '<div class="word-foot">';
-        html += '<button type="button" class="mini-btn' + (isM ? ' mastered-on' : '') + '" data-action="toggle-master" data-id="' + w.id + '">' + (isM ? '✓ 已掌握' : '✓ 掌握') + '</button>';
-        html += '<button type="button" class="mini-btn' + (isS ? ' starred-on' : '') + '" data-action="toggle-star" data-id="' + w.id + '">' + (isS ? '★ 重点' : '☆ 重点') + '</button>';
-        if (w.isCustom) {
-          if (state.confirmDelId === w.id) {
-            html += '<button type="button" class="mini-btn del-confirm" data-action="confirm-delete" data-id="' + w.id + '">确认删除</button>';
-          } else {
-            html += '<button type="button" class="mini-btn del-btn" data-action="ask-delete" data-id="' + w.id + '">删除</button>';
-          }
-        }
+        html += '</div>';
+        html += '<button type="button" class="btn btn-sage btn-sm" data-action="speak" data-thai="' + escHtml(item.thai) + '">🔊</button>';
+        html += '</div>';
+        html += '<div style="display:flex;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--soft);">';
+        html += '<button type="button" class="chip-toggle' + (m2 ? ' on' : '') + '" style="font-size:11.5px;padding:4px 9px;" data-action="mark-mastered" data-id="' + item.id + '">' + (m2 ? '✓ 已掌握' : '✓ 掌握') + '</button>';
+        html += '<button type="button" class="chip-toggle' + (f2 ? ' on' : '') + '" style="font-size:11.5px;padding:4px 9px;" data-action="mark-fuzzy" data-id="' + item.id + '">' + (f2 ? '★ 模糊' : '☆ 模糊') + '</button>';
+        html += '<button type="button" class="chip-toggle" style="font-size:11.5px;padding:4px 9px;margin-left:auto;" data-action="open-word-card" data-idx="' + i + '">造句详情 →</button>';
         html += '</div></div>';
       }
       html += '</div>';
     }
 
-    document.getElementById("mainContent").innerHTML = html;
-
-    // Bind search input without losing focus
-    var si = document.getElementById("searchInput");
-    if (si) {
-      si.oninput = function (e) {
-        state.search = e.target.value;
-        renderListCardsOnly();
-      };
-    }
+    return html;
   }
 
-  function renderListCardsOnly() {
-    var items = getFilteredVocab();
-    var mc = document.querySelector(".match-count");
-    if (mc) mc.textContent = "匹配 " + items.length + " 词";
-    var grid = document.querySelector(".vocab-grid");
-    var empty = document.querySelector(".empty-box");
-    var parent = document.getElementById("mainContent");
-    if (grid) grid.parentNode.removeChild(grid);
-    if (empty) empty.parentNode.removeChild(empty);
-
-    var div = document.createElement("div");
-    if (items.length === 0) {
-      div.className = "empty-box";
-      div.textContent = "当前筛选条件下没有词条，可以切换分类或清空搜索框试试。";
-    } else {
-      div.className = "vocab-grid";
-      var html = "";
-      for (var i = 0; i < items.length; i++) {
-        var w = items[i];
-        var isM = !!state.mastered[w.id];
-        var isS = !!state.starred[w.id];
-        var isRev = !!state.revealedMap[w.id];
-        var cnClass = "word-cn" + (state.hideChinese ? (" masked" + (isRev ? " revealed" : "")) : "");
-        html += '<div class="word-card' + (isM ? ' is-mastered' : '') + (isS ? ' is-starred' : '') + '">';
-        html += '<div class="word-head"><div class="word-cn-wrap">';
-        html += '<div class="' + cnClass + '" data-action="reveal-cn" data-id="' + w.id + '">' + escHtml(w.cn) + '</div>';
-        html += '<div class="badge-row">';
-        if (state.catId === 0) html += '<span class="cat-tag">' + escHtml(getCatName(w.catId)) + '</span>';
-        if (w.isCustom) html += '<span class="custom-tag">自定义</span>';
-        html += '</div></div>';
-        html += '<button type="button" class="speak-btn" data-action="speak" data-thai="' + escHtml(w.thai) + '">🔊</button>';
-        html += '</div>';
-        html += '<div class="word-thai">' + escHtml(w.thai) + '</div>';
-        var phText = (w.phonetic && w.phonetic.length > 0) ? w.phonetic : "（原笔记未填谐音）";
-        html += '<div class="word-phonetic' + (state.hidePhonetic ? ' hidden-ph' : '') + '">' + escHtml(phText) + '</div>';
-        if (w.tip) html += '<div class="word-tip">💡 ' + escHtml(w.tip) + '</div>';
-        html += '<div class="word-foot">';
-        html += '<button type="button" class="mini-btn' + (isM ? ' mastered-on' : '') + '" data-action="toggle-master" data-id="' + w.id + '">' + (isM ? '✓ 已掌握' : '✓ 掌握') + '</button>';
-        html += '<button type="button" class="mini-btn' + (isS ? ' starred-on' : '') + '" data-action="toggle-star" data-id="' + w.id + '">' + (isS ? '★ 重点' : '☆ 重点') + '</button>';
-        if (w.isCustom) {
-          if (state.confirmDelId === w.id) {
-            html += '<button type="button" class="mini-btn del-confirm" data-action="confirm-delete" data-id="' + w.id + '">确认删除</button>';
-          } else {
-            html += '<button type="button" class="mini-btn del-btn" data-action="ask-delete" data-id="' + w.id + '">删除</button>';
-          }
-        }
-        html += '</div></div>';
-      }
-      div.innerHTML = html;
-    }
-    parent.appendChild(div);
-  }
-
-  // --- Flashcard Mode ---
-  function resetFlashcardOrder(shuffle) {
-    var items = getFilteredVocab();
-    state.fcOrder = [];
-    for (var i = 0; i < items.length; i++) state.fcOrder.push(items[i].id);
-    if (shuffle) {
-      for (var j = state.fcOrder.length - 1; j > 0; j--) {
-        var r = Math.floor(Math.random() * (j + 1));
-        var tmp = state.fcOrder[j];
-        state.fcOrder[j] = state.fcOrder[r];
-        state.fcOrder[r] = tmp;
-      }
-    }
-    state.fcIndex = 0;
-    state.fcFlipped = false;
-  }
-
-  function findWordById(id) {
-    var all = getAllVocab();
-    for (var i = 0; i < all.length; i++) {
-      if (String(all[i].id) === String(id)) return all[i];
-    }
-    return null;
-  }
-
-  function renderFlashcardMode() {
-    var items = getFilteredVocab();
-    if (items.length === 0) {
-      document.getElementById("mainContent").innerHTML = '<div class="empty-box">当前分类/状态下没有词条可供闪卡练习。</div>';
-      return;
-    }
-    if (state.fcOrder.length !== items.length) {
-      resetFlashcardOrder(false);
-    }
-    if (state.fcIndex >= state.fcOrder.length) state.fcIndex = 0;
-    if (state.fcIndex < 0) state.fcIndex = state.fcOrder.length - 1;
-
-    var w = findWordById(state.fcOrder[state.fcIndex]) || items[0];
-    var isM = !!state.mastered[w.id];
-    var isS = !!state.starred[w.id];
-
-    var html = '<div class="fc-wrap">';
-    html += '<div class="fc-toolbar">';
-    html += '<div style="display:flex;gap:6px;">';
-    html += '<button type="button" class="status-pill' + (state.fcDir === 'cn2th' ? ' active' : '') + '" data-action="fc-dir" data-dir="cn2th">看中文 → 说泰语</button>';
-    html += '<button type="button" class="status-pill' + (state.fcDir === 'th2cn' ? ' active' : '') + '" data-action="fc-dir" data-dir="th2cn">听泰语 → 想中文</button>';
-    html += '</div>';
-    html += '<button type="button" class="btn btn-outline" style="padding:6px 11px;font-size:12.5px;" data-action="fc-shuffle">🔀 随机打乱</button>';
-    html += '</div>';
-
-    html += '<div class="fc-card" data-action="fc-flip">';
-    html += '<span class="fc-hint">' + escHtml(getCatName(w.catId)) + '</span>';
-    html += '<span class="fc-idx">' + (state.fcIndex + 1) + ' / ' + state.fcOrder.length + '</span>';
-
-    if (!state.fcFlipped) {
-      if (state.fcDir === "cn2th") {
-        html += '<div class="fc-main">' + escHtml(w.cn) + '</div>';
-        html += '<div class="fc-tap-tip">点击卡片翻转查看泰语与谐音（空格键可翻面）</div>';
-      } else {
-        html += '<div class="fc-thai">' + escHtml(w.thai) + '</div>';
-        html += '<button type="button" class="btn btn-soft" style="margin-top:10px;" data-action="speak-stop" data-thai="' + escHtml(w.thai) + '">🔊 点击听发音</button>';
-        html += '<div class="fc-tap-tip">点击空白处翻转核对中文意思</div>';
-      }
-    } else {
-      html += '<div class="fc-main" style="font-size:22px;">' + escHtml(w.cn) + '</div>';
-      html += '<div class="fc-thai">' + escHtml(w.thai) + '</div>';
-      if (w.phonetic) html += '<div class="fc-ph">' + escHtml(w.phonetic) + '</div>';
-      if (w.tip) html += '<div class="fc-tip">💡 ' + escHtml(w.tip) + '</div>';
-    }
-    html += '</div>';
-
-    html += '<div class="fc-controls">';
-    html += '<button type="button" class="btn btn-soft" data-action="speak" data-thai="' + escHtml(w.thai) + '">🔊 朗读</button>';
-    html += '<button type="button" class="btn btn-outline" data-action="fc-flip">🔄 翻转</button>';
-    html += '<button type="button" class="btn ' + (isM ? 'btn-green' : 'btn-outline') + '" data-action="toggle-master" data-id="' + w.id + '">' + (isM ? '✓ 已掌握' : '✓ 掌握') + '</button>';
-    html += '<button type="button" class="btn ' + (isS ? 'btn-soft' : 'btn-outline') + '" style="' + (isS ? 'background:#FFFBEB;color:#D97706;' : '') + '" data-action="toggle-star" data-id="' + w.id + '">' + (isS ? '★ 重点' : '☆ 重点') + '</button>';
-    html += '</div>';
-
-    html += '<div class="fc-nav">';
-    html += '<button type="button" class="btn btn-outline" style="padding:11px;" data-action="fc-prev">← 上一张</button>';
-    html += '<button type="button" class="btn btn-primary" style="padding:11px;" data-action="fc-next">下一张 →</button>';
-    html += '</div>';
-    html += '</div>';
-
-    document.getElementById("mainContent").innerHTML = html;
-  }
-
-  // --- Quiz Mode ---
-  function nextQuizQuestion(autoPlay) {
+  function nextQuiz(autoPlay) {
     var pool = getFilteredVocab();
     var all = getAllVocab();
     if (pool.length === 0) pool = all;
     var target = pool[Math.floor(Math.random() * pool.length)];
-
     var opts = [target];
-    var usedCn = {};
-    usedCn[target.cn] = true;
+    var used = {};
+    used[target.cn] = true;
     var guard = 0;
     while (opts.length < 4 && guard < 200) {
       guard++;
       var cand = all[Math.floor(Math.random() * all.length)];
-      if (!usedCn[cand.cn]) {
-        usedCn[cand.cn] = true;
-        opts.push(cand);
-      }
+      if (!used[cand.cn]) { used[cand.cn] = true; opts.push(cand); }
     }
     for (var i = opts.length - 1; i > 0; i--) {
       var r = Math.floor(Math.random() * (i + 1));
       var tmp = opts[i]; opts[i] = opts[r]; opts[r] = tmp;
     }
-
-    state.quizCurrent = target;
-    state.quizOptions = opts;
+    state.quizCur = target;
+    state.quizOpts = opts;
     state.quizAnswered = false;
-    state.quizSelectedId = null;
-
-    renderQuizMode();
+    state.quizPickedId = null;
     if (autoPlay && target) speakThai(target.thai);
   }
 
-  function renderQuizMode() {
-    if (!state.quizCurrent) {
-      nextQuizQuestion(false);
-      return;
+  function renderPracticeTab() {
+    var html = '';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">';
+    html += '<div class="seg-tabs">';
+    html += '<button type="button" class="seg-btn' + (state.pracMode === 'listen' ? ' active' : '') + '" data-action="set-prac" data-mode="listen">听音选义</button>';
+    html += '<button type="button" class="seg-btn' + (state.pracMode === 'cn2th' ? ' active' : '') + '" data-action="set-prac" data-mode="cn2th">看中选泰</button>';
+    html += '<button type="button" class="seg-btn' + (state.pracMode === 'build' ? ' active' : '') + '" data-action="set-prac" data-mode="build">🧩 造句组句</button>';
+    html += '<button type="button" class="seg-btn' + (state.pracMode === 'flashcard' ? ' active' : '') + '" data-action="set-prac" data-mode="flashcard">翻面闪卡</button>';
+    html += '</div>';
+    if (state.pracMode === "listen" || state.pracMode === "cn2th") {
+      html += '<span style="font-size:13px;font-weight:700;color:var(--sub);">答对 ' + state.quizRight + ' / ' + state.quizTotal + '</span>';
     }
-    var q = state.quizCurrent;
-    var acc = state.quizTotal ? Math.round((state.quizCorrect / state.quizTotal) * 100) : 0;
-
-    var html = '<div class="quiz-wrap">';
-    html += '<div class="quiz-stats">';
-    html += '<div class="stat-box"><div class="stat-num">' + state.quizTotal + '</div><div class="stat-lbl">已答</div></div>';
-    html += '<div class="stat-box"><div class="stat-num" style="color:var(--green);">' + state.quizCorrect + '</div><div class="stat-lbl">答对</div></div>';
-    html += '<div class="stat-box"><div class="stat-num" style="color:var(--primary);">' + acc + '%</div><div class="stat-lbl">正确率</div></div>';
-    html += '<div class="stat-box"><div class="stat-num" style="color:var(--amber);">' + state.quizStreak + '</div><div class="stat-lbl">连对</div></div>';
     html += '</div>';
 
-    html += '<div class="quiz-card">';
-    html += '<div style="font-size:12.5px;color:var(--sub);font-weight:600;">听泰语发音，选出正确中文意思（答错自动加入重点）</div>';
-    html += '<button type="button" class="quiz-play-big" data-action="speak" data-thai="' + escHtml(q.thai) + '">🔊</button>';
-
-    if (state.quizAnswered) {
-      html += '<div style="font-size:24px;font-weight:800;color:var(--primary);margin-top:4px;">' + escHtml(q.thai) + '</div>';
-      if (q.phonetic) html += '<div style="font-size:14.5px;color:#334155;font-weight:700;margin-top:4px;">谐音：' + escHtml(q.phonetic) + '</div>';
-      if (q.tip) html += '<div style="font-size:12.5px;color:var(--sub);margin-top:4px;">💡 ' + escHtml(q.tip) + '</div>';
-    } else {
-      html += '<div style="font-size:13px;color:var(--muted);">点击上方喇叭重听发音</div>';
-    }
-
-    html += '<div class="quiz-options">';
-    for (var i = 0; i < state.quizOptions.length; i++) {
-      var opt = state.quizOptions[i];
-      var cls = "quiz-opt";
-      var mark = "";
-      if (state.quizAnswered) {
-        if (opt.id === q.id) { cls += " correct"; mark = "✓"; }
-        else if (String(opt.id) === String(state.quizSelectedId)) { cls += " wrong"; mark = "✕"; }
+    if (state.pracMode === "listen" || state.pracMode === "cn2th") {
+      if (!state.quizCur) nextQuiz(false);
+      var q = state.quizCur;
+      html += '<div class="card" style="text-align:center;">';
+      if (state.pracMode === "listen") {
+        html += '<div style="font-size:13px;color:var(--sub);font-weight:700;">点击播放泰语发音，选出正确的中文意思</div>';
+        html += '<button type="button" class="big-speaker-circle" data-action="speak" data-thai="' + escHtml(q.thai) + '">🔊</button>';
+        html += '<div style="font-size:12px;color:var(--muted);margin-bottom:14px;">可重复点击听发音</div>';
+      } else {
+        html += '<div style="font-size:13px;color:var(--sub);font-weight:700;">根据中文意思，选出对应的泰语</div>';
+        html += '<div style="font-size:26px;font-weight:800;margin:18px 0 16px;">' + escHtml(q.cn) + '</div>';
       }
-      html += '<button type="button" class="' + cls + '" data-action="quiz-answer" data-id="' + opt.id + '">' +
-        '<span>' + escHtml(opt.cn) + '</span><span>' + mark + '</span></button>';
+
+      for (var i = 0; i < state.quizOpts.length; i++) {
+        var opt = state.quizOpts[i];
+        var cls = "quiz-opt-btn";
+        var mark = "";
+        if (state.quizAnswered) {
+          if (opt.id === q.id) { cls += " correct"; mark = "✓"; }
+          else if (String(opt.id) === String(state.quizPickedId)) { cls += " wrong"; mark = "✕"; }
+        }
+        var label = (state.pracMode === "listen") ? opt.cn : (opt.thai + (state.hidePhonetic ? "" : ("  (" + (opt.phonetic || "") + ")")));
+        html += '<button type="button" class="' + cls + '" data-action="answer-quiz" data-id="' + opt.id + '">';
+        html += '<span>' + escHtml(label) + '</span><span>' + mark + '</span></button>';
+      }
+
+      if (state.quizAnswered) {
+        html += '<div style="background:var(--soft);border-radius:12px;padding:10px;margin-top:8px;font-size:13.5px;">';
+        html += '<b style="color:var(--sage);">' + escHtml(q.thai) + '</b> · ' + escHtml(q.phonetic || "") + ' · ' + escHtml(q.cn);
+        html += '</div>';
+        html += '<button type="button" class="btn btn-terra" style="width:100%;margin-top:12px;" data-action="next-quiz">下一题 →</button>';
+      }
+      html += '</div>';
+    } else if (state.pracMode === "build") {
+      // Interactive Sentence Builder ("造句组句")
+      if (state.buildPool.length === 0) initBuildDrill(0);
+      var drill = SENTENCE_DRILLS[state.buildIdx];
+
+      html += '<div class="card">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--sub);">';
+      html += '<span class="cat-chip">🧩 造句组句 · ' + escHtml(drill.cat) + '</span>';
+      html += '<span>' + (state.buildIdx + 1) + ' / ' + SENTENCE_DRILLS.length + '</span></div>';
+
+      html += '<div style="font-size:21px;font-weight:800;margin:14px 0 4px;text-align:center;">' + escHtml(drill.cn) + '</div>';
+      html += '<div style="font-size:12.5px;color:var(--sub);text-align:center;">按正确语序点击下方泰语词块造句（点击已选词块可退回）</div>';
+
+      // Answer Slot
+      html += '<div class="answer-slot">';
+      if (state.buildChosen.length === 0) {
+        html += '<span style="font-size:13px;color:var(--muted);margin:0 auto;">点击下方词块拼出泰语句子...</span>';
+      } else {
+        for (var c = 0; c < state.buildChosen.length; c++) {
+          var pIdx = state.buildChosen[c];
+          var blk = state.buildPool[pIdx];
+          html += '<button type="button" class="tile-btn placed" data-action="remove-build-tile" data-pos="' + c + '">';
+          html += '<div style="font-size:16px;font-weight:800;color:var(--terra);">' + escHtml(blk.t) + '</div>';
+          if (!state.hidePhonetic) html += '<div style="font-size:11px;color:var(--sub);">' + escHtml(blk.p) + '</div>';
+          html += '</button>';
+        }
+      }
+      html += '</div>';
+
+      // Shuffled Word Bank
+      html += '<div class="bank-pool">';
+      for (var b = 0; b < state.buildPool.length; b++) {
+        var itemB = state.buildPool[b];
+        var isUsed = false;
+        for (var u = 0; u < state.buildChosen.length; u++) if (state.buildChosen[u] === b) isUsed = true;
+        html += '<button type="button" class="tile-btn' + (isUsed ? ' used' : '') + '" data-action="pick-build-tile" data-pidx="' + b + '">';
+        html += '<div style="font-size:16px;font-weight:800;">' + escHtml(itemB.t) + '</div>';
+        if (!state.hidePhonetic) html += '<div style="font-size:11px;color:var(--sub);">' + escHtml(itemB.p) + '</div>';
+        html += '<div style="font-size:10.5px;color:var(--sage);font-weight:700;">' + escHtml(itemB.m) + '</div>';
+        html += '</button>';
+      }
+      html += '</div>';
+
+      if (state.buildChecked) {
+        html += '<div style="border-radius:14px;padding:12px;margin-top:10px;background:' + (state.buildIsCorrect ? 'var(--sage-bg)' : 'var(--red-bg)') + ';color:' + (state.buildIsCorrect ? 'var(--sage)' : 'var(--red)') + ';">';
+        html += '<div style="font-weight:800;font-size:14px;">' + (state.buildIsCorrect ? '🎉 语序完全正确！' : '差一点，参考标准语序：') + '</div>';
+        html += '<div style="font-size:18px;font-weight:800;margin-top:4px;">' + escHtml(drill.thai) + '</div>';
+        html += '<div style="font-size:12.5px;margin-top:2px;">' + escHtml(drill.phonetic) + '</div>';
+        html += '</div>';
+      }
+
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;">';
+      html += '<button type="button" class="btn btn-soft btn-sm" data-action="reset-build">↺ 重置</button>';
+      html += '<button type="button" class="btn btn-sage btn-sm" data-action="speak" data-thai="' + escHtml(drill.thai) + '">🔊 听整句</button>';
+      if (!state.buildChecked) {
+        html += '<button type="button" class="btn btn-terra btn-sm" data-action="check-build">✓ 检查答案</button>';
+      } else {
+        html += '<button type="button" class="btn btn-terra btn-sm" data-action="next-build">下一句 →</button>';
+      }
+      html += '</div></div>';
+    } else {
+      // Flashcard Mode
+      var items = getFilteredVocab();
+      if (items.length === 0) items = getAllVocab();
+      if (state.fcIdx >= items.length) state.fcIdx = 0;
+      if (state.fcIdx < 0) state.fcIdx = items.length - 1;
+      var fw = items[state.fcIdx];
+      var isFm = !!state.mastered[fw.id];
+      var isFf = !!state.starred[fw.id];
+
+      html += '<div class="card" style="text-align:center;min-height:280px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;" data-action="flip-fc">';
+      html += '<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">' + (state.fcIdx + 1) + ' / ' + items.length + ' · 点击卡片翻面</div>';
+      if (!state.fcFlipped) {
+        html += '<div style="font-size:28px;font-weight:800;margin:18px 0;">' + escHtml(fw.cn) + '</div>';
+        html += '<div style="font-size:13px;color:var(--sub);">先在脑海里说出泰语，再点击翻面核对</div>';
+      } else {
+        html += '<div style="font-size:18px;font-weight:700;color:var(--sub);">' + escHtml(fw.cn) + '</div>';
+        html += '<div style="font-size:32px;font-weight:800;color:var(--sage);margin:8px 0;">' + escHtml(fw.thai) + '</div>';
+        if (!state.hidePhonetic && fw.phonetic) {
+          html += '<div style="font-size:16px;font-weight:700;color:var(--terra);">' + escHtml(fw.phonetic) + '</div>';
+        }
+        if (fw.tip) html += '<div style="font-size:12.5px;color:var(--sub);margin-top:6px;">💡 ' + escHtml(fw.tip) + '</div>';
+      }
+      html += '</div>';
+
+      html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">';
+      html += '<button type="button" class="btn btn-sage btn-sm" data-action="speak" data-thai="' + escHtml(fw.thai) + '">🔊 朗读</button>';
+      html += '<button type="button" class="btn btn-soft btn-sm" data-action="flip-fc">🔄 翻面</button>';
+      html += '<button type="button" class="btn ' + (isFm ? 'btn-sage-solid' : 'btn-soft') + ' btn-sm" data-action="mark-mastered" data-id="' + fw.id + '">' + (isFm ? '✓ 已掌握' : '✓ 掌握') + '</button>';
+      html += '<button type="button" class="btn ' + (isFf ? 'btn-terra' : 'btn-soft') + ' btn-sm" data-action="mark-fuzzy" data-id="' + fw.id + '">' + (isFf ? '★ 模糊' : '☆ 模糊') + '</button>';
+      html += '</div>';
+      html += '<div class="card-nav-bar">';
+      html += '<button type="button" class="btn btn-soft" data-action="prev-fc">← 上一张</button>';
+      html += '<button type="button" class="btn btn-terra" data-action="next-fc">下一张 →</button>';
+      html += '</div>';
+    }
+
+    return html;
+  }
+
+  function renderTonesTab() {
+    var html = '';
+    // 5 Tones Card (IMG_4666)
+    html += '<div class="card">';
+    html += '<div style="font-size:17px;font-weight:800;">泰语 5 个声调速听</div>';
+    html += '<div style="font-size:12.5px;color:var(--sub);margin:2px 0 12px;">点击任意卡片听声调区别，掌握口语核心韵律</div>';
+
+    for (var i = 0; i < TONES_DATA.length; i++) {
+      var tn = TONES_DATA[i];
+      html += '<div class="tone-row" data-action="speak" data-thai="' + escHtml(tn.thai) + '">';
+      html += '<div><div class="tone-title">' + escHtml(tn.title) + '</div><div class="tone-desc">' + escHtml(tn.desc) + '</div></div>';
+      html += '<div class="tone-right"><div class="tone-thai">' + escHtml(tn.thai) + ' <span style="font-size:15px;">🔊</span></div>';
+      html += '<div class="tone-mean">' + escHtml(tn.meaning) + '</div></div>';
+      html += '</div>';
     }
     html += '</div>';
 
-    if (state.quizAnswered) {
-      html += '<button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;" data-action="quiz-next">下一题 →</button>';
+    // 6 High-frequency Particles Card (IMG_4666)
+    html += '<div class="card">';
+    html += '<div style="font-size:17px;font-weight:800;">高频口语语气词</div>';
+    html += '<div style="font-size:12.5px;color:var(--sub);margin:2px 0 12px;">学会这 6 个尾音，说泰语立刻自然地道</div>';
+    html += '<div class="particle-grid">';
+    for (var p = 0; p < PARTICLES_DATA.length; p++) {
+      var pt = PARTICLES_DATA[p];
+      var speakWord = pt.thai.split("/")[0].trim();
+      html += '<div class="particle-card" data-action="speak" data-thai="' + escHtml(speakWord) + '">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
+      html += '<span style="font-size:19px;font-weight:800;color:var(--sage);">' + escHtml(pt.thai) + '</span>';
+      html += '<span style="color:var(--terra);font-size:15px;">🔊</span></div>';
+      html += '<div style="font-size:12.5px;font-weight:700;color:var(--terra);margin:4px 0;">' + escHtml(pt.ph) + '</div>';
+      html += '<div style="font-size:12px;color:var(--sub);line-height:1.45;">' + escHtml(pt.desc) + '</div>';
+      html += '</div>';
     }
     html += '</div></div>';
 
-    document.getElementById("mainContent").innerHTML = html;
+    var formulas = [
+      {title: "1. 表达“将要 / 打算做某事”", pat: "主语 + จะ (za) + 动词", exTh: "ผมจะไปตลาดครับ", exPh: "po za 拜 搭拉 khráp", exCn: "我要去市场/夜市。"},
+      {title: "2. 表达“正在做某事”", pat: "主语 + กำลัง (肛m-lang) + 动词 + อยู่ (yǒ)", exTh: "คุณทำอะไรอยู่ครับ", exPh: "坤 他 mai 来 yo khráp", exCn: "你正在干嘛？"},
+      {title: "3. 表达“想要 / 想做某事”", pat: "主语 + อยาก (yǎng) + 动词/名词", exTh: "ผมอยากกินไข่เจียวครับ", exPh: "po yǎng gin 凯交 khráp", exCn: "我想吃炒鸡蛋。"},
+      {title: "4. 礼貌请求“可以……吗？”", pat: "ขอ (kǒ) + 动作 + ได้ไหม (dai mai)", exTh: "ขอดูอันนี้ได้ไหมครับ", exPh: "kǒ 嘟 安尼 dai mai khráp", exCn: "可以看一下这个吗？"},
+      {title: "5. 询问“在哪里？”", pat: "地点/物品 + อยู่ที่ไหน (哟 ti 来)", exTh: "ห้างอยู่ที่ไหนครับ", exPh: "hàng 哟 ti 来 khráp", exCn: "商场在哪里？"},
+      {title: "6. 询问“多少钱？”", pat: "物品 + ราคาเท่าไหร่ (拉咖 涛奶)", exTh: "เสื้อตัวนี้ราคาเท่าไหร่ครับ", exPh: "sì a 剁尼 拉咖 涛奶 khráp", exCn: "这件衣服多少钱？"}
+    ];
+    html += '<div class="card">';
+    html += '<div style="font-size:17px;font-weight:800;">高频造句万能公式</div>';
+    html += '<div style="font-size:12.5px;color:var(--sub);margin:2px 0 12px;">套入你背过的词汇即可自由造句（点击例句朗读）</div>';
+    for (var fm = 0; fm < formulas.length; fm++) {
+      var fItem = formulas[fm];
+      html += '<div class="tone-row" style="flex-direction:column;align-items:stretch;gap:6px;" data-action="speak" data-thai="' + escHtml(fItem.exTh) + '">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="tone-title">' + escHtml(fItem.title) + '</span><span style="color:var(--terra);font-size:14px;">🔊</span></div>';
+      html += '<div style="font-size:12.5px;font-weight:700;color:var(--sage);">公式：' + escHtml(fItem.pat) + '</div>';
+      html += '<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 10px;">';
+      html += '<div style="font-size:15px;font-weight:800;color:var(--text);">' + escHtml(fItem.exTh) + '</div>';
+      html += '<div style="font-size:12px;color:var(--sub);">' + escHtml(fItem.exPh) + ' · ' + escHtml(fItem.exCn) + '</div>';
+      html += '</div></div>';
+    }
+    html += '</div>';
+
+    return html;
   }
 
-  function renderAll() {
-    renderHeader();
-    renderCatBar();
-    if (state.mode === "list") renderListMode();
-    else if (state.mode === "flashcard") renderFlashcardMode();
-    else renderQuizMode();
+  function renderDialogueTab() {
+    var allDlgs = DIALOGUES_DATA.concat(state.customDialogues);
+    if (state.dlgIdx >= allDlgs.length) state.dlgIdx = 0;
+    var dlg = allDlgs[state.dlgIdx];
+
+    var html = '';
+    html += '<div class="pill-scroll">';
+    for (var i = 0; i < allDlgs.length; i++) {
+      html += '<button type="button" class="pill-item' + (state.dlgIdx === i ? ' active' : '') + '" data-action="set-dlg" data-idx="' + i + '">' + escHtml(allDlgs[i].title) + '</button>';
+    }
+    html += '<button type="button" class="pill-item" style="color:var(--terra);border-style:dashed;" data-action="open-dlg-modal">✨ AI定制场景</button>';
+    html += '</div>';
+
+    html += '<div class="card">';
+    html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;">';
+    html += '<div><div style="font-size:18px;font-weight:800;">' + escHtml(dlg.title) + '</div>';
+    html += '<div style="font-size:12.5px;color:var(--sub);margin-top:2px;">' + escHtml(dlg.sub) + '</div></div>';
+    html += '<button type="button" class="btn ' + (state.seqPlaying ? 'btn-terra' : 'btn-sage') + ' btn-sm" data-action="play-seq">';
+    html += (state.seqPlaying ? '⏹ 停止连播' : '▷ 连播整段') + '</button>';
+    html += '</div>';
+
+    for (var l = 0; l < dlg.lines.length; l++) {
+      var line = dlg.lines[l];
+      var isAct = (state.seqPlaying && state.seqLineIdx === l);
+      html += '<div class="dlg-line' + (isAct ? ' speaking' : '') + '" data-action="speak" data-thai="' + escHtml(line.thai) + '">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
+      html += '<span class="role-badge' + (line.isMe ? ' me' : '') + '">' + escHtml(line.role) + '</span>';
+      html += '<span style="color:var(--sub);font-size:15px;">🔊</span></div>';
+      html += '<div style="font-size:18px;font-weight:800;color:var(--text);">' + escHtml(line.thai) + '</div>';
+      if (!state.hidePhonetic && line.ph) {
+        html += '<div style="font-size:13px;color:var(--sub);font-weight:600;margin-top:3px;">' + escHtml(line.ph) + '</div>';
+      }
+      html += '<div style="font-size:14px;font-weight:700;color:var(--text);margin-top:4px;">' + escHtml(line.cn) + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
   }
 
-  // --- Modals ---
+  function renderMeTab() {
+    var all = getAllVocab();
+    var mCnt = 0;
+    for (var i = 0; i < all.length; i++) if (state.mastered[all[i].id]) mCnt++;
+
+    var html = '';
+    // Quick Add & Speed Card
+    html += '<div class="card">';
+    html += '<div class="section-title"><span>我的词库与学习设置</span><span style="font-size:12.5px;color:var(--sub);">已掌握 ' + mCnt + '/' + all.length + '</span></div>';
+    html += '<button type="button" class="btn btn-terra" style="width:100%;margin-bottom:12px;" data-action="open-add">+ 添加新词（AI 翻译 + 造句）</button>';
+
+    html += '<div class="field"><label>🔊 泰语朗读语速</label>';
+    html += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">';
+    var speeds = [0.65, 0.85, 1];
+    for (var s = 0; s < speeds.length; s++) {
+      html += '<button type="button" class="btn ' + (state.speed === speeds[s] ? 'btn-terra' : 'btn-soft') + ' btn-sm" data-action="set-speed" data-speed="' + speeds[s] + '">' + speeds[s] + 'x</button>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="field"><label>🎯 每日学习目标（词数）</label>';
+    html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">';
+    var goals = [10, 15, 25, 40];
+    for (var g = 0; g < goals.length; g++) {
+      html += '<button type="button" class="btn ' + (state.dailyGoal === goals[g] ? 'btn-sage-solid' : 'btn-soft') + ' btn-sm" data-action="set-goal" data-goal="' + goals[g] + '">' + goals[g] + ' 词</button>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="field" style="margin-bottom:0;"><label>🔊 发音引擎</label>';
+    html += '<select id="meAudioMode">';
+    html += '<option value="auto"' + (state.audioMode === 'auto' ? ' selected' : '') + '>自动（优先系统泰语语音，缺包切在线）</option>';
+    html += '<option value="speech"' + (state.audioMode === 'speech' ? ' selected' : '') + '>仅系统本地语音</option>';
+    html += '<option value="online"' + (state.audioMode === 'online' ? ' selected' : '') + '>始终在线标准泰语语音</option>';
+    html += '</select></div>';
+    html += '</div>';
+
+    // Cloud Sync & Gemini API Key Card
+    html += '<div class="card">';
+    html += '<div class="section-title"><span>☁️ 双端云同步 & ✨ AI 密钥</span></div>';
+    html += '<div class="field"><label>Gemini API Key（解锁 AI 定制造句、对话与谐音翻译）</label>';
+    html += '<input type="password" id="meGeminiKey" placeholder="AIza..." value="' + escHtml(state.geminiKey) + '"></div>';
+    html += '<div class="field"><label>GitHub Token（手机与 iPad 填同一个自动同步）</label>';
+    html += '<input type="password" id="meGhToken" placeholder="ghp_..." value="' + escHtml(state.ghToken) + '"></div>';
+    html += '<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">';
+    html += '<button type="button" class="btn btn-terra btn-sm" data-action="save-me-settings">保存配置并同步</button>';
+    html += '<button type="button" class="btn btn-soft btn-sm" data-action="sync-now">立即同步</button>';
+    html += '</div></div>';
+
+    // Backup Card
+    html += '<div class="card">';
+    html += '<div class="section-title"><span>💾 本地 JSON 备份与导出</span></div>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">';
+    html += '<button type="button" class="btn btn-soft btn-sm" data-action="export-json">导出 JSON 备份</button>';
+    html += '<button type="button" class="btn btn-soft btn-sm" data-action="import-json">导入 JSON 恢复</button>';
+    html += '</div>';
+    html += '<button type="button" class="btn btn-outline btn-sm" style="width:100%;" data-action="copy-custom">一键复制自定义新增词条（' + state.customVocab.length + ' 词）</button>';
+    html += '<input type="file" id="meImportFile" accept=".json,application/json" style="display:none;">';
+    html += '</div>';
+
+    return html;
+  }
+
+  function renderMain() {
+    updateNavAndHeader();
+    var container = document.getElementById("appMain");
+    if (!container) return;
+
+    if (state.tab === "study") container.innerHTML = renderStudyTab();
+    else if (state.tab === "words") {
+      container.innerHTML = renderWordsTab();
+      var si = document.getElementById("wordSearchInput");
+      if (si) {
+        si.oninput = function (e) {
+          state.search = e.target.value;
+          state.cardIdx = 0;
+          var pos = si.selectionStart || state.search.length;
+          renderMain();
+          var si2 = document.getElementById("wordSearchInput");
+          if (si2) {
+            si2.focus();
+            try { si2.setSelectionRange(pos, pos); } catch (err) {}
+          }
+        };
+      }
+    }
+    else if (state.tab === "practice") container.innerHTML = renderPracticeTab();
+    else if (state.tab === "tones") container.innerHTML = renderTonesTab();
+    else if (state.tab === "dialogue") container.innerHTML = renderDialogueTab();
+    else if (state.tab === "me") {
+      container.innerHTML = renderMeTab();
+      var am = document.getElementById("meAudioMode");
+      if (am) {
+        am.onchange = function () {
+          state.audioMode = am.value;
+          saveState(false);
+          showToast("发音引擎已切换");
+        };
+      }
+      var fi = document.getElementById("meImportFile");
+      if (fi) {
+        fi.onchange = function (e) {
+          if (e.target.files && e.target.files[0]) handleImportJson(e.target.files[0]);
+        };
+      }
+    }
+  }
+
+  // --- Modals & Backup ---
   function openAddModal() {
+    window._pendingNewExample = null;
     var sel = document.getElementById("addCat");
     var html = "";
     for (var i = 0; i < CATEGORIES.length; i++) {
@@ -1494,16 +1954,9 @@
     setTimeout(function () { document.getElementById("addCn").focus(); }, 80);
   }
 
-  function openSettingsModal() {
-    document.getElementById("setAudioMode").value = state.audioMode || "auto";
-    document.getElementById("setGeminiKey").value = state.geminiKey || "";
-    document.getElementById("setGhToken").value = state.ghToken || "";
-    document.getElementById("settingsModal").className = "modal-mask open";
-  }
-
   function closeModals() {
     document.getElementById("addModal").className = "modal-mask";
-    document.getElementById("settingsModal").className = "modal-mask";
+    document.getElementById("dlgModal").className = "modal-mask";
   }
 
   function saveNewWord(keepOpen) {
@@ -1514,10 +1967,10 @@
     var catId = Number(document.getElementById("addCat").value) || 11;
 
     if (!cn) { showToast("请输入中文词条"); return; }
-    if (!thai) { showToast("请先点击「AI翻译」或手动输入泰文"); return; }
+    if (!thai) { showToast("请先点 AI翻译 或输入泰文"); return; }
 
     var now = Date.now();
-    var newWord = {
+    state.customVocab.unshift({
       id: now,
       catId: catId,
       cn: cn,
@@ -1526,39 +1979,44 @@
       tip: tip,
       createdAt: now,
       isCustom: true
-    };
-    state.customVocab.unshift(newWord);
+    });
+    if (window._pendingNewExample) {
+      state.customExamples[now] = window._pendingNewExample;
+      window._pendingNewExample = null;
+    }
     saveState(true);
-    renderAll();
-    showToast("已添加：" + cn);
+    showToast("已保存新词：" + cn);
 
     if (keepOpen) {
       document.getElementById("addCn").value = "";
       document.getElementById("addThai").value = "";
       document.getElementById("addPhonetic").value = "";
       document.getElementById("addTip").value = "";
-      document.getElementById("aiTransMsg").textContent = "已保存，可继续添加下一条";
-      document.getElementById("addCn").focus();
+      document.getElementById("aiTransMsg").textContent = "已保存，继续添加下一条";
+      renderMain();
     } else {
       closeModals();
+      state.tab = "words";
+      state.catId = catId;
+      state.statusFilter = "all";
+      state.cardIdx = 0;
+      renderMain();
     }
   }
 
-  // --- Backup / Restore ---
-  function exportBackup() {
+  function exportJsonBackup() {
     var data = {
       exportedAt: new Date().toISOString(),
       mastered: state.mastered,
       starred: state.starred,
-      customVocab: state.customVocab
+      customVocab: state.customVocab,
+      customExamples: state.customExamples
     };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    var d = new Date();
-    var m2 = d.getMonth() + 1; var d2 = d.getDate(); var ds = d.getFullYear() + "-" + (m2 < 10 ? "0" + m2 : m2) + "-" + (d2 < 10 ? "0" + d2 : d2);
     a.href = url;
-    a.download = "thai_vocab_backup_" + ds + ".json";
+    a.download = "thai_vocab_backup_" + getTodayStr() + ".json";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1566,294 +2024,341 @@
     showToast("备份文件已导出");
   }
 
-  function handleImportFile(file) {
-    if (!file) return;
+  function handleImportJson(file) {
     var reader = new FileReader();
     reader.onload = function (e) {
       try {
         var obj = JSON.parse(e.target.result);
-        // Support both array and object formats for mastered/starred
+        var k, i;
         if (Object.prototype.toString.call(obj.mastered) === "[object Array]") {
-          for (var i = 0; i < obj.mastered.length; i++) state.mastered[obj.mastered[i]] = true;
-        } else if (obj.mastered && typeof obj.mastered === "object") {
-          for (var k in obj.mastered) if (obj.mastered[k]) state.mastered[k] = true;
+          for (i = 0; i < obj.mastered.length; i++) state.mastered[obj.mastered[i]] = true;
+        } else if (obj.mastered) {
+          for (k in obj.mastered) if (obj.mastered[k]) state.mastered[k] = true;
         }
         if (Object.prototype.toString.call(obj.starred) === "[object Array]") {
-          for (var j = 0; j < obj.starred.length; j++) state.starred[obj.starred[j]] = true;
-        } else if (obj.starred && typeof obj.starred === "object") {
-          for (var k2 in obj.starred) if (obj.starred[k2]) state.starred[k2] = true;
+          for (i = 0; i < obj.starred.length; i++) state.starred[obj.starred[i]] = true;
+        } else if (obj.starred) {
+          for (k in obj.starred) if (obj.starred[k]) state.starred[k] = true;
         }
+        if (obj.customExamples) {
+          for (k in obj.customExamples) state.customExamples[k] = obj.customExamples[k];
+        }
+        var added = 0;
         if (Object.prototype.toString.call(obj.customVocab) === "[object Array]") {
-          var existMap = {};
-          for (var c = 0; c < state.customVocab.length; c++) existMap[state.customVocab[c].id] = true;
-          var added = 0;
-          for (var n = 0; n < obj.customVocab.length; n++) {
-            var w = obj.customVocab[n];
+          var exist = {};
+          for (i = 0; i < state.customVocab.length; i++) exist[state.customVocab[i].id] = true;
+          for (i = 0; i < obj.customVocab.length; i++) {
+            var w = obj.customVocab[i];
             if (w && w.cn && w.thai) {
-              var wid = w.id || (Date.now() + n);
-              if (!existMap[wid]) {
+              var wid = w.id || (Date.now() + i);
+              if (!exist[wid]) {
                 state.customVocab.push({
-                  id: wid,
-                  catId: w.catId || 11,
-                  cn: w.cn,
-                  phonetic: w.phonetic || "",
-                  thai: w.thai,
-                  tip: w.tip || "",
-                  createdAt: w.createdAt || wid,
-                  isCustom: true
+                  id: wid, catId: w.catId || 11, cn: w.cn,
+                  phonetic: w.phonetic || "", thai: w.thai, tip: w.tip || "",
+                  createdAt: w.createdAt || wid, isCustom: true
                 });
                 added++;
               }
             }
           }
-          showToast("导入成功，合并新增 " + added + " 个自定义词条");
-        } else {
-          showToast("进度导入成功");
         }
         saveState(true);
-        renderAll();
-        closeModals();
+        renderMain();
+        showToast("导入完成，新增 " + added + " 词");
       } catch (err) {
-        showToast("备份文件格式无效");
+        showToast("备份文件格式不正确");
       }
     };
     reader.readAsText(file);
   }
 
-  function copyCustomWords() {
-    if (state.customVocab.length === 0) {
-      showToast("目前还没有自定义新增词条");
-      return;
-    }
-    var lines = [];
-    for (var i = 0; i < state.customVocab.length; i++) {
-      var w = state.customVocab[i];
-      lines.push("* " + w.cn + "：" + (w.phonetic || "") + " (" + w.thai + ")");
-    }
-    var txt = lines.join("\n");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () {
-        showToast("已复制 " + lines.length + " 条新词到剪贴板");
-      }, function () {
-        prompt("请全选复制以下内容：", txt);
-      });
-    } else {
-      prompt("请全选复制以下内容：", txt);
-    }
-  }
-
   // --- Global Event Delegation ---
   document.addEventListener("click", function (e) {
-    var target = e.target;
-    while (target && target !== document && !target.getAttribute("data-action")) {
-      target = target.parentNode;
+    var el = e.target;
+    while (el && el !== document && !el.getAttribute("data-action")) {
+      el = el.parentNode;
     }
-    if (!target || target === document) return;
+    if (!el || el === document) return;
 
-    var act = target.getAttribute("data-action");
-    if (act === "speak") {
-      speakThai(target.getAttribute("data-thai"));
-    } else if (act === "speak-stop") {
-      e.stopPropagation();
-      speakThai(target.getAttribute("data-thai"));
-    } else if (act === "set-speed") {
-      state.speed = Number(target.getAttribute("data-speed")) || 1;
-      saveState(false);
-      renderHeader();
-      showToast("语速已切换为 " + state.speed + "x");
-    } else if (act === "set-mode") {
-      state.mode = target.getAttribute("data-mode");
-      state.confirmDelId = null;
-      if (state.mode === "flashcard") resetFlashcardOrder(false);
-      if (state.mode === "quiz") nextQuizQuestion(true);
-      else renderAll();
+    var act = el.getAttribute("data-action");
+    if (act === "goto-tab") {
+      stopAllAudio();
+      state.tab = el.getAttribute("data-tab");
+      renderMain();
+    } else if (act === "checkin") {
+      var today = getTodayStr();
+      if (state.lastCheckinDate === today) {
+        showToast("今天已经打过卡啦，已连续 " + state.streakDays + " 天！");
+      } else {
+        state.lastCheckinDate = today;
+        state.streakDays = (state.streakDays || 0) + 1;
+        saveState(true);
+        renderMain();
+        showToast("🔥 打卡成功！连续学习 " + state.streakDays + " 天");
+      }
+    } else if (act === "start-study-cards") {
+      state.tab = "words";
+      state.wordView = "card";
+      state.statusFilter = "unlearned";
+      state.cardIdx = 0;
+      renderMain();
+    } else if (act === "start-listen-quiz") {
+      state.tab = "practice";
+      state.pracMode = "listen";
+      nextQuiz(true);
+      renderMain();
+    } else if (act === "start-build") {
+      state.tab = "practice";
+      state.pracMode = "build";
+      initBuildDrill(state.buildIdx);
+      renderMain();
+    } else if (act === "jump-filter") {
+      state.tab = "words";
+      state.wordView = "card";
+      state.catId = 0;
+      state.statusFilter = el.getAttribute("data-status");
+      state.cardIdx = 0;
+      renderMain();
+    } else if (act === "jump-cat") {
+      state.tab = "words";
+      state.wordView = "card";
+      state.catId = Number(el.getAttribute("data-cat")) || 0;
+      state.statusFilter = "all";
+      state.cardIdx = 0;
+      renderMain();
+    } else if (act === "speak") {
+      speakThai(el.getAttribute("data-thai"));
     } else if (act === "set-cat") {
-      state.catId = Number(target.getAttribute("data-cat")) || 0;
-      state.confirmDelId = null;
-      if (state.mode === "flashcard") resetFlashcardOrder(false);
-      if (state.mode === "quiz") nextQuizQuestion(false);
-      else renderAll();
+      state.catId = Number(el.getAttribute("data-cat")) || 0;
+      state.cardIdx = 0;
+      state.selectedTokenIdx = -1;
+      renderMain();
     } else if (act === "set-status") {
-      state.statusFilter = target.getAttribute("data-status");
-      state.confirmDelId = null;
-      renderAll();
+      state.statusFilter = el.getAttribute("data-status");
+      state.cardIdx = 0;
+      state.selectedTokenIdx = -1;
+      renderMain();
     } else if (act === "toggle-ph") {
       state.hidePhonetic = !state.hidePhonetic;
-      renderListMode();
-    } else if (act === "toggle-cn") {
-      state.hideChinese = !state.hideChinese;
-      state.revealedMap = {};
-      renderListMode();
-    } else if (act === "reveal-cn") {
-      if (state.hideChinese) {
-        var rid = target.getAttribute("data-id");
-        state.revealedMap[rid] = !state.revealedMap[rid];
-        renderListMode();
+      renderMain();
+    } else if (act === "toggle-word-view") {
+      state.wordView = (state.wordView === "card") ? "list" : "card";
+      renderMain();
+    } else if (act === "open-word-card") {
+      state.cardIdx = Number(el.getAttribute("data-idx")) || 0;
+      state.wordView = "card";
+      state.selectedTokenIdx = -1;
+      renderMain();
+    } else if (act === "prev-word") {
+      state.cardIdx--;
+      state.selectedTokenIdx = -1;
+      renderMain();
+    } else if (act === "next-word") {
+      state.cardIdx++;
+      state.selectedTokenIdx = -1;
+      renderMain();
+    } else if (act === "tap-token") {
+      var idx = Number(el.getAttribute("data-idx"));
+      state.selectedTokenIdx = (state.selectedTokenIdx === idx) ? -1 : idx;
+      speakThai(el.getAttribute("data-thai"));
+      renderMain();
+    } else if (act === "toggle-token-cn") {
+      state.showTokenCn = !state.showTokenCn;
+      renderMain();
+    } else if (act === "ai-gen-example") {
+      var wid = Number(el.getAttribute("data-id"));
+      var all = getAllVocab();
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === wid) { generateAiExampleForWord(all[i]); break; }
       }
-    } else if (act === "toggle-master") {
-      var mid = target.getAttribute("data-id");
-      if (state.mastered[mid]) delete state.mastered[mid];
-      else state.mastered[mid] = true;
-      saveState(true);
-      renderAll();
-    } else if (act === "toggle-star") {
-      var sid = target.getAttribute("data-id");
-      if (state.starred[sid]) delete state.starred[sid];
-      else state.starred[sid] = true;
-      saveState(true);
-      renderAll();
-    } else if (act === "ask-delete") {
-      state.confirmDelId = Number(target.getAttribute("data-id"));
-      renderListMode();
-    } else if (act === "confirm-delete") {
-      var did = Number(target.getAttribute("data-id"));
-      var nextList = [];
-      for (var i = 0; i < state.customVocab.length; i++) {
-        if (state.customVocab[i].id !== did) nextList.push(state.customVocab[i]);
+    } else if (act === "mark-mastered") {
+      var mid = el.getAttribute("data-id");
+      if (state.mastered[mid]) {
+        delete state.mastered[mid];
+      } else {
+        state.mastered[mid] = true;
+        delete state.starred[mid];
+        bumpTodayProgress();
       }
-      state.customVocab = nextList;
+      saveState(true);
+      renderMain();
+    } else if (act === "mark-fuzzy" || act === "toggle-fuzzy") {
+      var fid = el.getAttribute("data-id");
+      if (state.starred[fid]) {
+        delete state.starred[fid];
+      } else {
+        state.starred[fid] = true;
+        delete state.mastered[fid];
+      }
+      saveState(true);
+      renderMain();
+    } else if (act === "ask-del") {
+      state.confirmDelId = Number(el.getAttribute("data-id"));
+      renderMain();
+    } else if (act === "confirm-del") {
+      var did = Number(el.getAttribute("data-id"));
+      var next = [];
+      for (var j = 0; j < state.customVocab.length; j++) {
+        if (state.customVocab[j].id !== did) next.push(state.customVocab[j]);
+      }
+      state.customVocab = next;
       state.deletedIds[did] = true;
       delete state.mastered[did];
       delete state.starred[did];
       state.confirmDelId = null;
       saveState(true);
-      renderAll();
-      showToast("已删除该自定义词条");
-    } else if (act === "fc-dir") {
-      state.fcDir = target.getAttribute("data-dir");
-      state.fcFlipped = false;
-      renderFlashcardMode();
-    } else if (act === "fc-shuffle") {
-      resetFlashcardOrder(true);
-      renderFlashcardMode();
-      showToast("卡片顺序已随机打乱");
-    } else if (act === "fc-flip") {
-      state.fcFlipped = !state.fcFlipped;
-      renderFlashcardMode();
-      if (state.fcFlipped) {
-        var fw = findWordById(state.fcOrder[state.fcIndex]);
-        if (fw) speakThai(fw.thai);
-      }
-    } else if (act === "fc-prev") {
-      state.fcIndex--;
-      state.fcFlipped = false;
-      renderFlashcardMode();
-    } else if (act === "fc-next") {
-      state.fcIndex++;
-      state.fcFlipped = false;
-      renderFlashcardMode();
-      if (state.fcDir === "th2cn") {
-        var nw = findWordById(state.fcOrder[state.fcIndex]);
-        if (nw) speakThai(nw.thai);
-      }
-    } else if (act === "quiz-answer") {
-      if (state.quizAnswered || !state.quizCurrent) return;
-      var ansId = target.getAttribute("data-id");
+      renderMain();
+      showToast("已删除自定义词");
+    } else if (act === "set-prac") {
+      state.pracMode = el.getAttribute("data-mode");
+      if (state.pracMode === "listen" || state.pracMode === "cn2th") nextQuiz(state.pracMode === "listen");
+      if (state.pracMode === "build" && state.buildPool.length === 0) initBuildDrill(0);
+      renderMain();
+    } else if (act === "answer-quiz") {
+      if (state.quizAnswered || !state.quizCur) return;
+      var pid = el.getAttribute("data-id");
       state.quizAnswered = true;
-      state.quizSelectedId = ansId;
+      state.quizPickedId = pid;
       state.quizTotal++;
-      if (String(ansId) === String(state.quizCurrent.id)) {
-        state.quizCorrect++;
-        state.quizStreak++;
+      if (String(pid) === String(state.quizCur.id)) {
+        state.quizRight++;
+        bumpTodayProgress();
+        saveState(true);
       } else {
-        state.quizStreak = 0;
-        state.starred[state.quizCurrent.id] = true;
+        state.starred[state.quizCur.id] = true;
         saveState(true);
       }
-      renderHeader();
-      renderQuizMode();
-    } else if (act === "quiz-next") {
-      nextQuizQuestion(true);
+      renderMain();
+    } else if (act === "next-quiz") {
+      nextQuiz(state.pracMode === "listen");
+      renderMain();
+    } else if (act === "pick-build-tile") {
+      if (state.buildChecked) return;
+      var pidx = Number(el.getAttribute("data-pidx"));
+      state.buildChosen.push(pidx);
+      speakThai(state.buildPool[pidx].t);
+      renderMain();
+    } else if (act === "remove-build-tile") {
+      if (state.buildChecked) return;
+      var pos = Number(el.getAttribute("data-pos"));
+      state.buildChosen.splice(pos, 1);
+      renderMain();
+    } else if (act === "reset-build") {
+      state.buildChosen = [];
+      state.buildChecked = false;
+      renderMain();
+    } else if (act === "check-build") {
+      var drill = SENTENCE_DRILLS[state.buildIdx];
+      if (state.buildChosen.length === 0) { showToast("请先点击词块拼出句子"); return; }
+      var built = "";
+      for (var c = 0; c < state.buildChosen.length; c++) built += state.buildPool[state.buildChosen[c]].t;
+      state.buildChecked = true;
+      state.buildIsCorrect = (built === drill.thai);
+      if (state.buildIsCorrect) {
+        bumpTodayProgress();
+        saveState(true);
+      }
+      speakThai(drill.thai);
+      renderMain();
+    } else if (act === "next-build") {
+      initBuildDrill(state.buildIdx + 1);
+      renderMain();
+    } else if (act === "flip-fc") {
+      state.fcFlipped = !state.fcFlipped;
+      renderMain();
+      if (state.fcFlipped) {
+        var fList = getFilteredVocab();
+        if (fList.length === 0) fList = getAllVocab();
+        if (fList[state.fcIdx]) speakThai(fList[state.fcIdx].thai);
+      }
+    } else if (act === "prev-fc") {
+      state.fcIdx--;
+      state.fcFlipped = false;
+      renderMain();
+    } else if (act === "next-fc") {
+      state.fcIdx++;
+      state.fcFlipped = false;
+      renderMain();
+    } else if (act === "set-dlg") {
+      stopAllAudio();
+      state.dlgIdx = Number(el.getAttribute("data-idx")) || 0;
+      renderMain();
+    } else if (act === "play-seq") {
+      playDialogueSequence();
+    } else if (act === "open-dlg-modal") {
+      document.getElementById("dlgTopicInput").value = "";
+      document.getElementById("dlgModal").className = "modal-mask open";
+    } else if (act === "run-gen-dialogue") {
+      runGenerateAiDialogue();
     } else if (act === "open-add") {
       openAddModal();
-    } else if (act === "open-settings") {
-      openSettingsModal();
     } else if (act === "close-modal") {
       closeModals();
     } else if (act === "ai-translate") {
-      runAiTranslate();
+      runAiTranslateWord();
     } else if (act === "preview-audio") {
       var pt = (document.getElementById("addThai").value || "").trim();
       if (pt) speakThai(pt);
       else showToast("请先输入或翻译泰文");
     } else if (act === "save-word") {
       saveNewWord(false);
-    } else if (act === "save-word-continue") {
+    } else if (act === "save-word-more") {
       saveNewWord(true);
-    } else if (act === "save-settings") {
-      state.audioMode = document.getElementById("setAudioMode").value || "auto";
-      state.geminiKey = (document.getElementById("setGeminiKey").value || "").trim();
-      var newTok = (document.getElementById("setGhToken").value || "").trim();
-      if (newTok !== state.ghToken) state.gistId = "";
-      state.ghToken = newTok;
+    } else if (act === "set-speed") {
+      state.speed = Number(el.getAttribute("data-speed")) || 1;
       saveState(false);
-      closeModals();
-      renderHeader();
-      if (state.ghToken) {
-        syncWithGist(true);
-      } else {
-        showToast("设置已保存");
-      }
-    } else if (act === "manual-sync") {
-      if (!state.ghToken) {
-        showToast("请先填入并保存 GitHub Token");
-        return;
-      }
+      renderMain();
+      showToast("语速已设为 " + state.speed + "x");
+    } else if (act === "set-goal") {
+      state.dailyGoal = Number(el.getAttribute("data-goal")) || 15;
+      saveState(false);
+      renderMain();
+      showToast("每日目标已设为 " + state.dailyGoal + " 词");
+    } else if (act === "save-me-settings") {
+      state.geminiKey = (document.getElementById("meGeminiKey").value || "").trim();
+      var tok = (document.getElementById("meGhToken").value || "").trim();
+      if (tok !== state.ghToken) state.gistId = "";
+      state.ghToken = tok;
+      saveState(false);
+      if (state.ghToken) syncWithGist(true);
+      else showToast("配置已保存");
+    } else if (act === "sync-now") {
+      if (!state.ghToken) { showToast("请先填入 GitHub Token"); return; }
       syncWithGist(true);
     } else if (act === "export-json") {
-      exportBackup();
-    } else if (act === "trigger-import") {
-      var fi = document.getElementById("importFileInput");
-      fi.value = "";
-      fi.click();
+      exportJsonBackup();
+    } else if (act === "import-json") {
+      var inp = document.getElementById("meImportFile");
+      if (inp) { inp.value = ""; inp.click(); }
     } else if (act === "copy-custom") {
-      copyCustomWords();
+      if (state.customVocab.length === 0) { showToast("暂无自定义新词"); return; }
+      var lines = [];
+      for (var c2 = 0; c2 < state.customVocab.length; c2++) {
+        var cw = state.customVocab[c2];
+        lines.push("* " + cw.cn + "：" + (cw.phonetic || "") + " (" + cw.thai + ")");
+      }
+      var txt = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast("已复制 " + lines.length + " 条新词");
+        }, function () { prompt("全选复制：", txt); });
+      } else {
+        prompt("全选复制：", txt);
+      }
     }
   });
 
-  // File input handler
-  document.getElementById("importFileInput").addEventListener("change", function (e) {
-    if (e.target.files && e.target.files[0]) {
-      handleImportFile(e.target.files[0]);
-    }
-  });
-
-  // Click backdrop to close modals
   document.getElementById("addModal").addEventListener("click", function (e) {
     if (e.target === this) closeModals();
   });
-  document.getElementById("settingsModal").addEventListener("click", function (e) {
+  document.getElementById("dlgModal").addEventListener("click", function (e) {
     if (e.target === this) closeModals();
   });
 
-  // Keyboard shortcuts for iPad/Desktop Flashcard mode
-  document.addEventListener("keydown", function (e) {
-    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-    if (tag === "input" || tag === "textarea" || tag === "select") return;
-    if (state.mode !== "flashcard") return;
-    if (e.code === "Space") {
-      e.preventDefault();
-      state.fcFlipped = !state.fcFlipped;
-      renderFlashcardMode();
-    } else if (e.code === "ArrowRight") {
-      state.fcIndex++;
-      state.fcFlipped = false;
-      renderFlashcardMode();
-    } else if (e.code === "ArrowLeft") {
-      state.fcIndex--;
-      state.fcFlipped = false;
-      renderFlashcardMode();
-    }
-  });
-
-  // Auto-sync when returning to foreground on iPhone/iPad
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && state.ghToken) {
-      syncWithGist(false);
-    }
+    if (!document.hidden && state.ghToken) syncWithGist(false);
   });
 
-  // Preload speech voices on iOS Safari
   if ("speechSynthesis" in window) {
     try {
       window.speechSynthesis.getVoices();
@@ -1861,10 +2366,9 @@
     } catch (e) {}
   }
 
-  // Boot
   initPwaIcon();
   loadState();
-  renderAll();
+  renderMain();
   if (state.ghToken) {
     setTimeout(function () { syncWithGist(false); }, 600);
   }
