@@ -117,6 +117,7 @@
     transition: transform 0.08s ease, opacity 0.15s ease;
   }
   .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; pointer-events: none; }
   .btn-terra { background: var(--terra); color: #fff; }
   .btn-sage { background: var(--sage-bg); color: var(--sage); border: 1px solid var(--sage-border); }
   .btn-sage-solid { background: var(--sage); color: #fff; }
@@ -169,13 +170,33 @@
   }
   .scene-num { font-size: 12.5px; color: var(--sub); font-weight: 600; }
 
-  /* Tab 2: 单词 (Rich Word Card + Sentence Breakdown & List Mode) */
+  /* Tab 2: 单词 (Persistent Search Box + Rich Word Card) */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
   .search-box {
-    width: 100%; padding: 11px 15px; font-size: 14px;
-    background: var(--card); border: 1px solid var(--border); border-radius: 999px;
-    color: var(--text); outline: none; margin-bottom: 10px;
+    width: 100%; padding: 11px 38px 11px 15px; font-size: 15px;
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 999px;
+    color: var(--text); outline: none;
+    -webkit-appearance: none;
   }
   .search-box:focus { border-color: var(--terra); }
+  .search-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--soft); color: var(--sub);
+    font-size: 13px; font-weight: 800;
+    display: none; align-items: center; justify-content: center;
+  }
+  .search-clear.visible { display: flex; }
+
+  .search-hint-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--terra-soft); border: 1px solid #EBC6B4;
+    color: var(--terra); font-size: 12.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 12px; margin-bottom: 10px;
+  }
 
   .pill-scroll {
     display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px;
@@ -202,7 +223,7 @@
   }
   .chip-toggle.on { background: var(--terra-soft); color: var(--terra); border-color: #E8B59D; }
 
-  /* Featured Study Card (Matching IMG_4664) */
+  /* Featured Study Card */
   .study-card {
     background: var(--card); border: 1px solid var(--border); border-radius: 24px;
     padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
@@ -214,6 +235,10 @@
   .cat-chip {
     font-size: 12px; font-weight: 700; color: var(--terra);
     background: var(--terra-soft); padding: 4px 10px; border-radius: 999px;
+  }
+  .match-badge {
+    font-size: 11px; font-weight: 800; color: var(--sage);
+    background: var(--sage-bg); padding: 3px 8px; border-radius: 999px;
   }
   .status-badge {
     font-size: 12px; font-weight: 700; color: var(--sub);
@@ -252,7 +277,8 @@
     border-radius: 16px; padding: 14px; margin-top: 10px;
   }
   .example-head {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap;
     font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 10px;
   }
   .token-wrap {
@@ -416,6 +442,11 @@
     display: flex; align-items: center; justify-content: space-between;
     padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
   }
+  .mode-banner {
+    font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 10px;
+    margin-bottom: 12px; background: var(--sage-bg); color: var(--sage);
+  }
+  .mode-banner.free { background: var(--amber-bg); color: var(--amber); }
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
   .field input, .field select, .field textarea {
@@ -494,24 +525,25 @@
       <div style="font-size:16.5px;font-weight:800;">+ 添加新词（AI翻译 + 自动造句）</div>
       <button type="button" style="font-size:20px;font-weight:700;padding:2px 8px;" data-action="close-modal">×</button>
     </div>
+    <div id="addModeBanner" class="mode-banner"></div>
     <div class="field">
       <label>中文词条 / 句子 *</label>
       <div class="field-row">
-        <input type="text" id="addCn" placeholder="例如：买单、不要辣、洗手间在哪里">
+        <input type="text" id="addCn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="例如：买单、不要辣、洗手间在哪里">
         <button type="button" class="btn btn-terra btn-sm" id="aiTransBtn" data-action="ai-translate">✨ AI翻译</button>
       </div>
     </div>
-    <div id="aiTransMsg" style="font-size:12px;color:var(--sage);margin:-6px 0 10px;min-height:16px;"></div>
+    <div id="aiTransMsg" style="font-size:12px;color:var(--sage);margin:-6px 0 10px;min-height:18px;line-height:1.4;"></div>
     <div class="field">
       <label>泰文 *（点击右侧试听发音）</label>
       <div class="field-row">
-        <input type="text" id="addThai" placeholder="点击 AI翻译 自动生成，或手动输入">
+        <input type="text" id="addThai" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="点击 AI翻译 自动生成，或手动输入">
         <button type="button" class="btn btn-sage btn-sm" data-action="preview-audio">🔊 试听</button>
       </div>
     </div>
     <div class="field">
-      <label>个人谐音 / 读音笔记</label>
-      <input type="text" id="addPhonetic" placeholder="例如：切克宾 / chék bin">
+      <label>个人谐音 / 读音笔记（自动生成，可随时修改）</label>
+      <input type="text" id="addPhonetic" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="例如：切克宾 / chék bin">
     </div>
     <div class="field">
       <label>所属分类</label>
@@ -540,7 +572,7 @@
       <input type="text" id="dlgTopicInput" placeholder="例如：去理发店剪头发、健身房办卡、买水果">
     </div>
     <div style="font-size:12px;color:var(--sub);margin-bottom:12px;">
-      需要你在「我的」页面填好免费 Gemini API Key，将自动生成 4～5 句带中文谐音的曼谷日常对话。
+      需要你在「我的」页面填好免费 Gemini API Key，将自动生成 5 句带中文谐音的曼谷日常对话。
     </div>
     <button type="button" class="btn btn-terra" style="width:100%;" id="genDlgBtn" data-action="run-gen-dialogue">立即生成场景对话</button>
   </div>
@@ -563,7 +595,7 @@
   // --- Built-in Verified Data (286 user words + sentences + drills + tones + dialogues) ---
   var CATEGORIES = [{"id": 1, "name": "一、衣服、尺码与购物", "short": "衣服购物", "icon": "👕"}, {"id": 2, "name": "二、时间、时段与星期", "short": "时间星期", "icon": "🕒"}, {"id": 3, "name": "三、食物、点餐与烹饪", "short": "饮食点餐", "icon": "🍜"}, {"id": 4, "name": "四、出行、移动与地点", "short": "出行交通", "icon": "🚕"}, {"id": 5, "name": "五、方位、外貌与天气状态", "short": "方位状态", "icon": "🧭"}, {"id": 6, "name": "六、人称、称呼与社交情感", "short": "人称社交", "icon": "💬"}, {"id": 7, "name": "七、感受、意愿与常用回应", "short": "感受回应", "icon": "💡"}, {"id": 8, "name": "八、疑问词、指示词与连词虚词", "short": "疑问虚词", "icon": "❓"}, {"id": 9, "name": "九、日常动作、居家与学习工作", "short": "日常动作", "icon": "🏠"}, {"id": 10, "name": "十、数码、电子与网络操作", "short": "数码网络", "icon": "📱"}, {"id": 11, "name": "十一、自定义新增", "short": "自定义词", "icon": "✨"}];
   var BASE_VOCAB = [{"id": 1, "catId": 1, "cn": "帽子", "phonetic": "木哇-", "thai": "หมวก"}, {"id": 2, "catId": 1, "cn": "衣服", "phonetic": "sì a", "thai": "เสื้อ"}, {"id": 3, "catId": 1, "cn": "裤子", "phonetic": "刚 -根", "thai": "กางเกง"}, {"id": 4, "catId": 1, "cn": "鞋子", "phonetic": "rōng táo", "thai": "รองเท้า"}, {"id": 5, "catId": 1, "cn": "这件", "phonetic": "剁 尼", "thai": "ตัวนี้", "tip": "量词 ตัว 用于衣服/裤子"}, {"id": 6, "catId": 1, "cn": "新的", "phonetic": "买", "thai": "ใหม่"}, {"id": 7, "catId": 1, "cn": "穿", "phonetic": "sai", "thai": "ใส่", "tip": "也用于戴帽子、穿鞋"}, {"id": 8, "catId": 1, "cn": "可以试一下吗", "phonetic": "lǒng dai mai", "thai": "ลองได้ไหม"}, {"id": 9, "catId": 1, "cn": "太小了", "phonetic": "ka 拜", "thai": "คับไป", "tip": "指衣服鞋子太紧/太小"}, {"id": 10, "catId": 1, "cn": "太大了", "phonetic": "luan 拜", "thai": "หลวมไป", "tip": "指衣服太宽松/太大"}, {"id": 11, "catId": 1, "cn": "小码", "phonetic": "saí lei", "thai": "ไซส์เล็ก"}, {"id": 12, "catId": 1, "cn": "大码", "phonetic": "saí yaei", "thai": "ไซส์ใหญ่"}, {"id": 13, "catId": 1, "cn": "刚刚好", "phonetic": "破 第 le a", "thai": "พอดีเลย"}, {"id": 14, "catId": 1, "cn": "价格", "phonetic": "拉 咖", "thai": "ราคา"}, {"id": 15, "catId": 1, "cn": "打折", "phonetic": "lò 拉 咖", "thai": "ลดราคา"}, {"id": 16, "catId": 1, "cn": "付钱", "phonetic": "zaī ēng", "thai": "จ่ายเงิน"}, {"id": 17, "catId": 1, "cn": "买东西", "phonetic": "sí kǒn", "thai": "ซื้อของ"}, {"id": 18, "catId": 1, "cn": "市场；夜市", "phonetic": "搭拉", "thai": "ตลาด"}, {"id": 19, "catId": 1, "cn": "商场", "phonetic": "内 hàng", "thai": "ในห้าง", "tip": "ห้าง 为商场，ในห้าง 为商场里"}, {"id": 20, "catId": 2, "cn": "今天星期几", "phonetic": "万尼 万阿莱", "thai": "วันนี้วันอะไร"}, {"id": 21, "catId": 2, "cn": "星期一", "phonetic": "万詹", "thai": "วันจันทร์"}, {"id": 22, "catId": 2, "cn": "星期二", "phonetic": "万 ang 康", "thai": "วันอังคาร"}, {"id": 23, "catId": 2, "cn": "星期三", "phonetic": "万 pú", "thai": "วันพุธ"}, {"id": 24, "catId": 2, "cn": "星期四", "phonetic": "万 pà勒哈", "thai": "วันพฤหัสบดี", "tip": "口语常简称 วันพฤหัส"}, {"id": 25, "catId": 2, "cn": "星期五", "phonetic": "万素-", "thai": "วันศุกร์"}, {"id": 26, "catId": 2, "cn": "星期六", "phonetic": "万扫", "thai": "วันเสาร์"}, {"id": 27, "catId": 2, "cn": "星期日", "phonetic": "万阿提", "thai": "วันอาทิตย์"}, {"id": 28, "catId": 2, "cn": "休息日", "phonetic": "万 yǒ ngan", "thai": "วันหยุดงาน"}, {"id": 29, "catId": 2, "cn": "将来有一天", "phonetic": "万娜", "thai": "วันหน้า"}, {"id": 30, "catId": 2, "cn": "今后", "phonetic": "万狼", "thai": "วันหลัง", "tip": "常用于改天/以后"}, {"id": 31, "catId": 2, "cn": "去年", "phonetic": "比替留～", "thai": "ปีที่แล้ว"}, {"id": 32, "catId": 2, "cn": "今年", "phonetic": "比 尼", "thai": "ปีนี้"}, {"id": 33, "catId": 2, "cn": "明年", "phonetic": "比 纳", "thai": "ปีหน้า"}, {"id": 34, "catId": 2, "cn": "新年", "phonetic": "比 maī", "thai": "ปีใหม่"}, {"id": 35, "catId": 2, "cn": "每天", "phonetic": "-to 湾", "thai": "ทุกวัน"}, {"id": 36, "catId": 2, "cn": "几天", "phonetic": "gi 湾", "thai": "กี่วัน"}, {"id": 37, "catId": 2, "cn": "最近", "phonetic": "创尼", "thai": "ช่วงนี้"}, {"id": 38, "catId": 2, "cn": "早上", "phonetic": "潮尼", "thai": "เช้านี้", "tip": "เช้านี้ 为今早；单指早上为 เช้า"}, {"id": 39, "catId": 2, "cn": "中午", "phonetic": "teamg 尼", "thai": "เที่ยงนี้", "tip": "เที่ยงนี้ 为今天中午；单指中午为 เที่ยง"}, {"id": 40, "catId": 2, "cn": "下午", "phonetic": "baǐ mo", "thai": "บ่ายโมง", "tip": "บ่ายโมง 为下午1点；泛指下午为 ตอนบ่าย"}, {"id": 41, "catId": 2, "cn": "晚上", "phonetic": "烟尼", "thai": "เย็นนี้", "tip": "เย็นนี้ 为今晚/傍晚；单指傍晚为 เย็น"}, {"id": 42, "catId": 2, "cn": "现在", "phonetic": "东 尼", "thai": "ตอนนี้"}, {"id": 43, "catId": 2, "cn": "几点", "phonetic": "geī mo", "thai": "กี่โมง"}, {"id": 44, "catId": 2, "cn": "什么时候", "phonetic": "冬 nai", "thai": "ตอนไหน"}, {"id": 45, "catId": 2, "cn": "时候", "phonetic": "Meụ̂xrị (说清楚时间)", "thai": "เมื่อไหร่", "tip": "用于问具体什么时候"}, {"id": 46, "catId": 2, "cn": "时候", "phonetic": "东 nai (正在 ing)", "thai": "ตอนไหน"}, {"id": 47, "catId": 2, "cn": "这次", "phonetic": "康 尼", "thai": "ครั้งนี้"}, {"id": 48, "catId": 2, "cn": "下次", "phonetic": "康 娜～", "thai": "ครั้งหน้า"}, {"id": 49, "catId": 2, "cn": "久", "phonetic": "-nan 嗯", "thai": "นาน"}, {"id": 50, "catId": 2, "cn": "分钟", "phonetic": "呐 替", "thai": "นาที"}, {"id": 51, "catId": 2, "cn": "小时", "phonetic": "chuò 摸", "thai": "ชั่วโมง"}, {"id": 52, "catId": 2, "cn": "正在", "phonetic": "肛 m -lang", "thai": "กำลัง", "tip": "放动词前表示正在做"}, {"id": 53, "catId": 2, "cn": "正在", "phonetic": "yǒ", "thai": "อยู่", "tip": "放句尾表示正在进行中"}, {"id": 54, "catId": 2, "cn": "正在学，读", "phonetic": "liāng yo", "thai": "เรียนอยู่"}, {"id": 55, "catId": 2, "cn": "会 (未来)", "phonetic": "za", "thai": "จะ", "tip": "表示将要/会"}, {"id": 56, "catId": 2, "cn": "不会", "phonetic": "za mai", "thai": "จะไม่", "tip": "表示将不会"}, {"id": 57, "catId": 2, "cn": "有空", "phonetic": "旺旺", "thai": "ว่างๆ", "tip": "ว่าง 为有空，叠词语气更轻松"}, {"id": 58, "catId": 2, "cn": "有空吗？", "phonetic": "旺 mai", "thai": "ว่างไหม"}, {"id": 59, "catId": 3, "cn": "鱿鱼", "phonetic": "ba mē", "thai": "ปลาหมึก"}, {"id": 60, "catId": 3, "cn": "鱼肉", "phonetic": "bu 啦～", "thai": "ปลา"}, {"id": 61, "catId": 3, "cn": "虾", "phonetic": "共", "thai": "กุ้ง"}, {"id": 62, "catId": 3, "cn": "肉沫", "phonetic": "sa", "thai": "สับ", "tip": "剁碎/肉末，如猪肉末 หมูสับ"}, {"id": 63, "catId": 3, "cn": "鸡蛋通用名", "phonetic": "凯 gai", "thai": "ไข่ไก่"}, {"id": 64, "catId": 3, "cn": "滑蛋", "phonetic": "凯困", "thai": "ไข่ข้น"}, {"id": 65, "catId": 3, "cn": "炒鸡蛋", "phonetic": "凯交", "thai": "ไข่เจียว", "tip": "泰式油煎蓬松蛋饼"}, {"id": 66, "catId": 3, "cn": "煎蛋", "phonetic": "凯 刀", "thai": "ไข่ดาว", "tip": "荷包蛋/太阳蛋"}, {"id": 67, "catId": 3, "cn": "水煮蛋", "phonetic": "凯 动", "thai": "ไข่ต้ม"}, {"id": 68, "catId": 3, "cn": "蔬菜统称", "phonetic": "啪", "thai": "ผัก"}, {"id": 69, "catId": 3, "cn": "胡萝卜", "phonetic": "拆桃～", "thai": "ไชเท้า", "tip": "注：ไชเท้า 常指白萝卜，胡萝卜多叫 แครอท"}, {"id": 70, "catId": 3, "cn": "饺子", "phonetic": "gíao～", "thai": "เกี๊ยว", "tip": "泛指饺子、馄饨"}, {"id": 71, "catId": 3, "cn": "清汤", "phonetic": "苏 南 sai", "thai": "ซุปน้ำใส"}, {"id": 72, "catId": 3, "cn": "菜的统称", "phonetic": "啊韩", "thai": "อาหาร"}, {"id": 73, "catId": 3, "cn": "水", "phonetic": "拿 m", "thai": "น้ำ"}, {"id": 74, "catId": 3, "cn": "烤", "phonetic": "样", "thai": "ย่าง"}, {"id": 75, "catId": 3, "cn": "炸", "phonetic": "套～", "thai": "ทอด"}, {"id": 76, "catId": 3, "cn": "炒", "phonetic": "pad 怕", "thai": "ผัด"}, {"id": 77, "catId": 3, "cn": "早餐", "phonetic": "靠潮", "thai": "ข้าวเช้า"}, {"id": 78, "catId": 3, "cn": "午饭", "phonetic": "靠 teang", "thai": "ข้าวเที่ยง"}, {"id": 79, "catId": 3, "cn": "晚饭", "phonetic": "靠烟", "thai": "ข้าวเย็น"}, {"id": 80, "catId": 3, "cn": "饿", "phonetic": "q～", "thai": "หิว"}, {"id": 81, "catId": 3, "cn": "很香", "phonetic": "红 ma～", "thai": "หอมมาก"}, {"id": 82, "catId": 3, "cn": "不放", "phonetic": "没 sai", "thai": "ไม่ใส่", "tip": "点餐常用，如不放香菜 ไม่ใส่ผักชี"}, {"id": 83, "catId": 3, "cn": "回家；打包", "phonetic": "嘎半", "thai": "กลับบ้าน", "tip": "点餐说 กลับบ้าน 即打包带走"}, {"id": 84, "catId": 4, "cn": "坐", "phonetic": "浪", "thai": "นั่ง"}, {"id": 85, "catId": 4, "cn": "请坐", "phonetic": "chēn 浪", "thai": "เชิญนั่ง"}, {"id": 86, "catId": 4, "cn": "坐吧", "phonetic": "浪 le 诶", "thai": "นั่งเลย"}, {"id": 87, "catId": 4, "cn": "座位", "phonetic": "批浪", "thai": "ที่นั่ง"}, {"id": 88, "catId": 4, "cn": "坐那里", "phonetic": "浪替 lai", "thai": "นั่งที่นั่น", "tip": "注：坐那里 นั่งที่นั่น；坐哪里 นั่งที่ไหน"}, {"id": 89, "catId": 4, "cn": "坐车", "phonetic": "nang ró", "thai": "นั่งรถ"}, {"id": 90, "catId": 4, "cn": "坐船", "phonetic": "浪 le 啊", "thai": "นั่งเรือ"}, {"id": 91, "catId": 4, "cn": "坐飞机", "phonetic": "浪 keang hà宾", "thai": "นั่งเครื่องบิน"}, {"id": 92, "catId": 4, "cn": "去；走", "phonetic": "拜", "thai": "ไป"}, {"id": 93, "catId": 4, "cn": "来", "phonetic": "妈", "thai": "มา"}, {"id": 94, "catId": 4, "cn": "来自", "phonetic": "妈 咋", "thai": "มาจาก"}, {"id": 95, "catId": 4, "cn": "回来", "phonetic": "ga ma～", "thai": "กลับมา"}, {"id": 96, "catId": 4, "cn": "回去", "phonetic": "ga bai", "thai": "กลับไป"}, {"id": 97, "catId": 4, "cn": "进", "phonetic": "靠", "thai": "เข้า"}, {"id": 98, "catId": 4, "cn": "出", "phonetic": "噢", "thai": "ออก"}, {"id": 99, "catId": 4, "cn": "出", "phonetic": "奥", "thai": "ออก"}, {"id": 100, "catId": 4, "cn": "出来", "phonetic": "奥ke", "thai": "ออกมา", "tip": "ออก 为出，ออกมา 为出来"}, {"id": 101, "catId": 4, "cn": "出去", "phonetic": "奥拜", "thai": "ออกไป"}, {"id": 102, "catId": 4, "cn": "停", "phonetic": "you", "thai": "หยุด"}, {"id": 103, "catId": 4, "cn": "在", "phonetic": "替", "thai": "ที่", "tip": "表地点“在某处”，如 ที่นี่"}, {"id": 104, "catId": 4, "cn": "到了", "phonetic": "těng liu～", "thai": "ถึงแล้ว"}, {"id": 105, "catId": 4, "cn": "远吗", "phonetic": "gai maí", "thai": "ไกลไหม"}, {"id": 106, "catId": 4, "cn": "哪里下", "phonetic": "lon ti lai", "thai": "ลงที่ไหน"}, {"id": 107, "catId": 4, "cn": "去哪", "phonetic": "bai lai", "thai": "ไปไหน"}, {"id": 108, "catId": 4, "cn": "在哪里", "phonetic": "哟 ti 来", "thai": "อยู่ที่ไหน"}, {"id": 109, "catId": 4, "cn": "你要去哪", "phonetic": "kun za拜 nai", "thai": "คุณจะไปไหน"}, {"id": 110, "catId": 4, "cn": "你去哪了？", "phonetic": "坤拜 nai 吗～？", "thai": "คุณไปไหนมา"}, {"id": 111, "catId": 4, "cn": "去干嘛", "phonetic": "拜 他 maí", "thai": "ไปทำไม"}, {"id": 112, "catId": 4, "cn": "曼谷", "phonetic": "哥龙-特", "thai": "กรุงเทพฯ", "tip": "全称 กรุงเทพมหานคร，简称 กรุงเทพฯ"}, {"id": 113, "catId": 5, "cn": "前", "phonetic": "娜", "thai": "หน้า"}, {"id": 114, "catId": 5, "cn": "后", "phonetic": "郎", "thai": "หลัง"}, {"id": 115, "catId": 5, "cn": "上", "phonetic": "吭", "thai": "ขึ้น", "tip": "向上/上去为 ขึ้น；上面为 บน"}, {"id": 116, "catId": 5, "cn": "下", "phonetic": "lǒng", "thai": "ลง", "tip": "向下/下去为 ลง；下面为 ล่าง"}, {"id": 117, "catId": 5, "cn": "南方", "phonetic": "戴", "thai": "ใต้"}, {"id": 118, "catId": 5, "cn": "北方", "phonetic": "ně", "thai": "เหนือ"}, {"id": 119, "catId": 5, "cn": "楼层", "phonetic": "残", "thai": "ชั้น"}, {"id": 120, "catId": 5, "cn": "天气", "phonetic": "啊 噶", "thai": "อากาศ"}, {"id": 121, "catId": 5, "cn": "热", "phonetic": "ló", "thai": "ร้อน"}, {"id": 122, "catId": 5, "cn": "冷", "phonetic": "烟", "thai": "เย็น", "tip": "偏凉爽/冰凉，常用于饮料或空调冷"}, {"id": 123, "catId": 5, "cn": "很冰", "phonetic": "老 ma", "thai": "หนาวมาก", "tip": "หนาวมาก 常指天气/体感很冷"}, {"id": 124, "catId": 5, "cn": "口渴", "phonetic": "-go 带 孩", "thai": "กระหายน้ำ", "tip": "书面为 กระหายน้ำ，口语最常用 หิวน้ำ"}, {"id": 125, "catId": 5, "cn": "高", "phonetic": "sǒng", "thai": "สูง"}, {"id": 126, "catId": 5, "cn": "矮", "phonetic": "低呀", "thai": "เตี้ย"}, {"id": 127, "catId": 5, "cn": "瘦", "phonetic": "pó", "thai": "ผอม"}, {"id": 128, "catId": 5, "cn": "头", "phonetic": "华～", "thai": "หัว"}, {"id": 129, "catId": 5, "cn": "头发", "phonetic": "pó", "thai": "ผม"}, {"id": 130, "catId": 5, "cn": "脸", "phonetic": "拜 娜～", "thai": "ใบหน้า", "tip": "口语常简称为 หน้า"}, {"id": 131, "catId": 5, "cn": "眉毛", "phonetic": "q-", "thai": "คิ้ว"}, {"id": 132, "catId": 5, "cn": "耳朵", "phonetic": "胡", "thai": "หู"}, {"id": 133, "catId": 5, "cn": "鼻子", "phonetic": "咋 母", "thai": "จมูก"}, {"id": 134, "catId": 5, "cn": "脖子", "phonetic": "阔", "thai": "คอ"}, {"id": 135, "catId": 5, "cn": "肩膀", "phonetic": "莱", "thai": "ไหล่"}, {"id": 136, "catId": 5, "cn": "手臂", "phonetic": "肯～", "thai": "แขน"}, {"id": 137, "catId": 5, "cn": "手", "phonetic": "me～", "thai": "มือ"}, {"id": 138, "catId": 5, "cn": "肚子", "phonetic": "彤", "thai": "ท้อง"}, {"id": 139, "catId": 5, "cn": "简单，容易", "phonetic": "", "thai": "ง่าย", "tip": "参考发音：ngai（原笔记留空）"}, {"id": 140, "catId": 5, "cn": "难", "phonetic": "呀", "thai": "ยาก"}, {"id": 141, "catId": 5, "cn": "难", "phonetic": "yà", "thai": "ยาก"}, {"id": 142, "catId": 5, "cn": "错", "phonetic": "批", "thai": "ผิด"}, {"id": 143, "catId": 6, "cn": "我", "phonetic": "po", "thai": "ผม", "tip": "男性常用自称"}, {"id": 144, "catId": 6, "cn": "我是", "phonetic": "蓬奔", "thai": "ผมเป็น"}, {"id": 145, "catId": 6, "cn": "我们", "phonetic": "rāo", "thai": "เรา"}, {"id": 146, "catId": 6, "cn": "你", "phonetic": "坤", "thai": "คุณ", "tip": "礼貌称呼"}, {"id": 147, "catId": 6, "cn": "他她", "phonetic": "káo", "thai": "เขา"}, {"id": 148, "catId": 6, "cn": "她们他们", "phonetic": "破 kao", "thai": "พวกเขา"}, {"id": 149, "catId": 6, "cn": "哪个 (人)", "phonetic": "坤 nai", "thai": "คนไหน"}, {"id": 150, "catId": 6, "cn": "这是谁", "phonetic": "坤 尼 克莱", "thai": "คนนี้คือใคร"}, {"id": 151, "catId": 6, "cn": "小名", "phonetic": "赤 练", "thai": "ชื่อเล่น", "tip": "泰国人社交最常用小名"}, {"id": 152, "catId": 6, "cn": "男", "phonetic": "拆", "thai": "ชาย"}, {"id": 153, "catId": 6, "cn": "女", "phonetic": "银", "thai": "หญิง"}, {"id": 154, "catId": 6, "cn": "帅哥", "phonetic": "坤 lǒ", "thai": "คนหล่อ"}, {"id": 155, "catId": 6, "cn": "哥哥", "phonetic": "pì 拆", "thai": "พี่ชาย"}, {"id": 156, "catId": 6, "cn": "姐姐", "phonetic": "pì sáo～", "thai": "พี่สาว"}, {"id": 157, "catId": 6, "cn": "朋友", "phonetic": "pè 恩", "thai": "เพื่อน"}, {"id": 158, "catId": 6, "cn": "男朋友女朋友", "phonetic": "费", "thai": "แฟน", "tip": "男女朋友通用"}, {"id": 159, "catId": 6, "cn": "宝贝", "phonetic": "ti lá", "thai": "ที่รัก"}, {"id": 160, "catId": 6, "cn": "老师", "phonetic": "啊 簪", "thai": "อาจารย์", "tip": "大学教授/老师常用"}, {"id": 161, "catId": 6, "cn": "老板，主管", "phonetic": "活啦", "thai": "หัวหน้า"}, {"id": 162, "catId": 6, "cn": "你好吗", "phonetic": "sa 拜滴 mai", "thai": "สบายดีไหม"}, {"id": 163, "catId": 6, "cn": "爱你", "phonetic": "rā 坤", "thai": "รักคุณ"}, {"id": 164, "catId": 6, "cn": "想你", "phonetic": "kei 腾～", "thai": "คิดถึง"}, {"id": 165, "catId": 6, "cn": "跟我来", "phonetic": "妈嘎 chan", "thai": "มากับฉัน"}, {"id": 166, "catId": 6, "cn": "和我在一起吧", "phonetic": "呦嘎 chan", "thai": "อยู่กับฉัน"}, {"id": 167, "catId": 6, "cn": "一起", "phonetic": "瑞杆", "thai": "ด้วยกัน"}, {"id": 168, "catId": 6, "cn": "别哭", "phonetic": "yǎng lóng", "thai": "อย่าร้อง", "tip": "完整为 อย่าร้องไห้"}, {"id": 169, "catId": 7, "cn": "感觉", "phonetic": "如 思", "thai": "รู้สึก"}, {"id": 170, "catId": 7, "cn": "觉得", "phonetic": "ki 哇", "thai": "คิดว่า"}, {"id": 171, "catId": 7, "cn": "想 (脑子想", "phonetic": "kí", "thai": "คิด"}, {"id": 172, "catId": 7, "cn": "好 (感觉)", "phonetic": "低", "thai": "ดี"}, {"id": 173, "catId": 7, "cn": "很棒", "phonetic": "gei ma", "thai": "เก่งมาก"}, {"id": 174, "catId": 7, "cn": "有趣，开心", "phonetic": "sa 怒", "thai": "สนุก"}, {"id": 175, "catId": 7, "cn": "轻松自在", "phonetic": "亲亲", "thai": "ชิลๆ", "tip": "源于 chill，泰国高频口语"}, {"id": 176, "catId": 7, "cn": "困了", "phonetic": "忘 liao", "thai": "ง่วงแล้ว"}, {"id": 177, "catId": 7, "cn": "累", "phonetic": "le A", "thai": "เหนื่อย"}, {"id": 178, "catId": 7, "cn": "一样", "phonetic": "撩 杆", "thai": "เดียวกัน", "tip": "เดียวกัน 为同一个/一样；相似一样常用 เหมือนกัน"}, {"id": 179, "catId": 7, "cn": "见面", "phonetic": "zè 干", "thai": "เจอกัน"}, {"id": 180, "catId": 7, "cn": "下次见", "phonetic": "zè 干 mai", "thai": "เจอกันใหม่"}, {"id": 181, "catId": 7, "cn": "想要", "phonetic": "yǎng 奥", "thai": "อยากเอา"}, {"id": 182, "catId": 7, "cn": "想要", "phonetic": "yang 奥", "thai": "อยากเอา"}, {"id": 183, "catId": 7, "cn": "想知道", "phonetic": "雅奴", "thai": "อยากรู้"}, {"id": 184, "catId": 7, "cn": "要，要不要", "phonetic": "动 杆", "thai": "ต้องการ", "tip": "问“要不要”句尾加 ไหม"}, {"id": 185, "catId": 7, "cn": "不喜欢", "phonetic": "mai chào", "thai": "ไม่ชอบ"}, {"id": 186, "catId": 7, "cn": "不用", "phonetic": "mei 动", "thai": "ไม่ต้อง"}, {"id": 187, "catId": 7, "cn": "不需要", "phonetic": "没 动 奥", "thai": "ไม่ต้องเอา"}, {"id": 188, "catId": 7, "cn": "不需要，不想要", "phonetic": "mei 动干", "thai": "ไม่ต้องการ"}, {"id": 189, "catId": 7, "cn": "从来没有", "phonetic": "mei 喝", "thai": "ไม่เคย"}, {"id": 190, "catId": 7, "cn": "知道了", "phonetic": "如 liao", "thai": "รู้แล้ว"}, {"id": 191, "catId": 7, "cn": "不知道", "phonetic": "mei 如", "thai": "ไม่รู้"}, {"id": 192, "catId": 7, "cn": "还不知道", "phonetic": "央 mei 如", "thai": "ยังไม่รู้"}, {"id": 193, "catId": 7, "cn": "我也不知道", "phonetic": "没 如 ně 杆", "thai": "ไม่รู้เหมือนกัน"}, {"id": 194, "catId": 7, "cn": "听不懂；不明白", "phonetic": "mei 靠栽", "thai": "ไม่เข้าใจ"}, {"id": 195, "catId": 7, "cn": "做不到", "phonetic": "ben 拜 没带", "thai": "เป็นไปไม่ได้", "tip": "直译“不可能/做不到”"}, {"id": 196, "catId": 7, "cn": "不想做", "phonetic": "没 yǎng 汤", "thai": "ไม่อยากทำ"}, {"id": 197, "catId": 7, "cn": "干不动了，不想做了", "phonetic": "汤 没 waī", "thai": "ทำไม่ไหว"}, {"id": 198, "catId": 7, "cn": "都行，都可以", "phonetic": "gò dai", "thai": "ก็ได้"}, {"id": 199, "catId": 7, "cn": "随便你", "phonetic": "聊 dei 呢", "thai": "แล้วแต่นะ"}, {"id": 200, "catId": 7, "cn": "随便你呀", "phonetic": "没如 xi", "thai": "ไม่รู้สิ", "tip": "直译“我不知道啦/看你咯”"}, {"id": 201, "catId": 7, "cn": "真的吗？", "phonetic": "金 ló", "thai": "จริงเหรอ"}, {"id": 202, "catId": 7, "cn": "肯定的", "phonetic": "内 nō～", "thai": "แน่นอน"}, {"id": 203, "catId": 7, "cn": "算了吧", "phonetic": "唱 man te", "thai": "ช่างมันเถอะ"}, {"id": 204, "catId": 7, "cn": "完蛋了遭了！", "phonetic": "吴～w 待了～", "thai": "อุ๊ยตายแล้ว"}, {"id": 205, "catId": 7, "cn": "什么鬼啊", "phonetic": "阿来腻呀", "thai": "อะไรเนี่ย"}, {"id": 206, "catId": 8, "cn": "(是) 什么", "phonetic": "柯", "thai": "คือ", "tip": "คือ 表示“是”，อะไร 表示“什么”"}, {"id": 207, "catId": 8, "cn": "干嘛", "phonetic": "他妈 lai", "thai": "ทำอะไร"}, {"id": 208, "catId": 8, "cn": "你在干嘛", "phonetic": "坤他 mai 来 yo", "thai": "คุณทำอะไรอยู่"}, {"id": 209, "catId": 8, "cn": "做什么", "phonetic": "他 ma lai", "thai": "ทำอะไร"}, {"id": 210, "catId": 8, "cn": "做什么", "phonetic": "汤 m 阿莱", "thai": "ทำอะไร"}, {"id": 211, "catId": 8, "cn": "为什么，怎么了", "phonetic": "他 mai", "thai": "ทำไม"}, {"id": 212, "catId": 8, "cn": "怎么了", "phonetic": "奔 阿莱", "thai": "เป็นอะไร"}, {"id": 213, "catId": 8, "cn": "咋了", "phonetic": "奔 lai", "thai": "เป็นไร", "tip": "เป็นอะไร 的口语缩略"}, {"id": 214, "catId": 8, "cn": "怎么办", "phonetic": "汤母 iD", "thai": "ทำไงดี", "tip": "ทำยังไงดี 的高频口语"}, {"id": 215, "catId": 8, "cn": "怎么做，怎么办", "phonetic": "汤母央 lai", "thai": "ทำอย่างไร", "tip": "口语常说 ทำยังไง"}, {"id": 216, "catId": 8, "cn": "没有做", "phonetic": "mei 带 汤母", "thai": "ไม่ได้ทำ"}, {"id": 217, "catId": 8, "cn": "有没有；有吗", "phonetic": "眯 mai", "thai": "มีไหม"}, {"id": 218, "catId": 8, "cn": "几", "phonetic": "gī", "thai": "กี่"}, {"id": 219, "catId": 8, "cn": "你多大了", "phonetic": "are you 涛 奶", "thai": "อายุเท่าไหร่"}, {"id": 220, "catId": 8, "cn": "这个", "phonetic": "安 尼", "thai": "อันนี้"}, {"id": 221, "catId": 8, "cn": "那个", "phonetic": "安 nán", "thai": "อันนั้น"}, {"id": 222, "catId": 8, "cn": "哪个", "phonetic": "安 nái", "thai": "อันไหน"}, {"id": 223, "catId": 8, "cn": "这样", "phonetic": "yǎng 尼", "thai": "อย่างนี้"}, {"id": 224, "catId": 8, "cn": "那样", "phonetic": "beī nan", "thai": "แบบนั้น"}, {"id": 225, "catId": 8, "cn": "这里", "phonetic": "ti 腻", "thai": "ที่นี่"}, {"id": 226, "catId": 8, "cn": "还是", "phonetic": "nén 哇", "thai": "หรือว่า", "tip": "用于选择疑问“还是……”"}, {"id": 227, "catId": 8, "cn": "还是", "phonetic": "yang 空", "thai": "ยังคง", "tip": "用于表示“仍然/还是”"}, {"id": 228, "catId": 8, "cn": "还", "phonetic": "yang", "thai": "ยัง"}, {"id": 229, "catId": 8, "cn": "和", "phonetic": "噶", "thai": "กับ"}, {"id": 230, "catId": 8, "cn": "因为", "phonetic": "pó 哇", "thai": "เพราะว่า"}, {"id": 231, "catId": 8, "cn": "所以", "phonetic": "当 南", "thai": "ดังนั้น", "tip": "口语中也常用 เลย"}, {"id": 232, "catId": 8, "cn": "虽然", "phonetic": "疼 梅 哇", "thai": "ถึงแม้ว่า"}, {"id": 233, "catId": 8, "cn": "如果", "phonetic": "tà", "thai": "ถ้า"}, {"id": 234, "catId": 8, "cn": "的", "phonetic": "孔", "thai": "ของ"}, {"id": 235, "catId": 8, "cn": "我的", "phonetic": "孔 馋", "thai": "ของฉัน", "tip": "男性也常说 ของผม"}, {"id": 236, "catId": 8, "cn": "你的", "phonetic": "孔 坤", "thai": "ของคุณ"}, {"id": 237, "catId": 8, "cn": "最", "phonetic": "ti suan（类似水）", "thai": "ที่สุด", "tip": "放形容词后表示“最……”"}, {"id": 238, "catId": 8, "cn": "差不多", "phonetic": "不拉 man nan", "thai": "ประมาณนั้น"}, {"id": 239, "catId": 8, "cn": "一点 (感情", "phonetic": "尼 rui", "thai": "นิดหน่อย"}, {"id": 240, "catId": 8, "cn": "一点：(事物)", "phonetic": "尼 neng", "thai": "นิดนึง"}, {"id": 241, "catId": 8, "cn": "一下", "phonetic": "nuoyi", "thai": "หน่อย", "tip": "放句尾使请求更礼貌"}, {"id": 242, "catId": 9, "cn": "开", "phonetic": "be", "thai": "เปิด"}, {"id": 243, "catId": 9, "cn": "关", "phonetic": "bī-", "thai": "ปิด"}, {"id": 244, "catId": 9, "cn": "门", "phonetic": "ba 都", "thai": "ประตู"}, {"id": 245, "catId": 9, "cn": "灯", "phonetic": "fai", "thai": "ไฟ"}, {"id": 246, "catId": 9, "cn": "洗", "phonetic": "狼", "thai": "ล้าง", "tip": "洗脸/洗手/洗碗"}, {"id": 247, "catId": 9, "cn": "洗衣服", "phonetic": "sa 怕", "thai": "ซักผ้า"}, {"id": 248, "catId": 9, "cn": "晾衣服", "phonetic": "哒思 a", "thai": "ตากเสื้อ", "tip": "晾晒衣物也常说 ตากผ้า"}, {"id": 249, "catId": 9, "cn": "晾衣架", "phonetic": "mai 搁 ci ～", "thai": "ไม้แขวนเสื้อ"}, {"id": 250, "catId": 9, "cn": "睡", "phonetic": "no-(依)", "thai": "นอน"}, {"id": 251, "catId": 9, "cn": "睡觉", "phonetic": "依 啦", "thai": "นอนหลับ", "tip": "睡着/睡觉"}, {"id": 252, "catId": 9, "cn": "看", "phonetic": "嘟", "thai": "ดู"}, {"id": 253, "catId": 9, "cn": "给我看", "phonetic": "kǒ du", "thai": "ขอดู"}, {"id": 254, "catId": 9, "cn": "给我看一下", "phonetic": "ko du nuoyi", "thai": "ขอดูหน่อย"}, {"id": 255, "catId": 9, "cn": "听", "phonetic": "烟", "thai": "ได้ยิน", "tip": "ได้ยิน 为听见；主动倾听为 ฟัง"}, {"id": 256, "catId": 9, "cn": "不听", "phonetic": "mei 放", "thai": "ไม่ฟัง"}, {"id": 257, "catId": 9, "cn": "说", "phonetic": "噗", "thai": "พูด"}, {"id": 258, "catId": 9, "cn": "叫", "phonetic": "赤", "thai": "ชื่อ", "tip": "名字/叫作；喊人用 เรียก"}, {"id": 259, "catId": 9, "cn": "不告诉", "phonetic": "meì bo", "thai": "ไม่บอก"}, {"id": 260, "catId": 9, "cn": "给我", "phonetic": "hai 馋", "thai": "ให้ฉัน"}, {"id": 261, "catId": 9, "cn": "给你", "phonetic": "奥 hai 坤", "thai": "เอาให้คุณ"}, {"id": 262, "catId": 9, "cn": "给我，求你了", "phonetic": "害 nuao", "thai": "ให้หน่อย"}, {"id": 263, "catId": 9, "cn": "等", "phonetic": "lo", "thai": "รอ"}, {"id": 264, "catId": 9, "cn": "等等", "phonetic": "diaodiao", "thai": "เดี๋ยวๆ"}, {"id": 265, "catId": 9, "cn": "请等一下", "phonetic": "rao sa ku", "thai": "รอสักครู่"}, {"id": 266, "catId": 9, "cn": "先等", "phonetic": "捞 gon", "thai": "รอก่อน"}, {"id": 267, "catId": 9, "cn": "先等我", "phonetic": "luo 蓬 gǒng", "thai": "รอผมก่อน"}, {"id": 268, "catId": 9, "cn": "继续", "phonetic": "duō", "thai": "ต่อ"}, {"id": 269, "catId": 9, "cn": "使用", "phonetic": "柴", "thai": "ใช้"}, {"id": 270, "catId": 9, "cn": "选择", "phonetic": "乐", "thai": "เลือก"}, {"id": 271, "catId": 9, "cn": "记住", "phonetic": "za en", "thai": "จำ"}, {"id": 272, "catId": 9, "cn": "忘记", "phonetic": "le 木", "thai": "ลืม"}, {"id": 273, "catId": 9, "cn": "上班", "phonetic": "他 m *(类似发音安)", "thai": "ทำงาน"}, {"id": 274, "catId": 9, "cn": "学校", "phonetic": "lo lian", "thai": "โรงเรียน"}, {"id": 275, "catId": 9, "cn": "大学", "phonetic": "mà há lai", "thai": "มหาวิทยาลัย", "tip": "口语简称 มหาลัย"}, {"id": 276, "catId": 9, "cn": "读", "phonetic": "安～", "thai": "อ่าน"}, {"id": 277, "catId": 9, "cn": "学", "phonetic": "连", "thai": "เรียน"}, {"id": 278, "catId": 9, "cn": "学习", "phonetic": "思 sá", "thai": "ศึกษา"}, {"id": 279, "catId": 10, "cn": "手机", "phonetic": "托 拉 sa", "thai": "โทรศัพท์"}, {"id": 280, "catId": 10, "cn": "手机", "phonetic": "me té", "thai": "มือถือ", "tip": "日常最常用简称"}, {"id": 281, "catId": 10, "cn": "充电", "phonetic": "缠 but", "thai": "ชาร์จแบต"}, {"id": 282, "catId": 10, "cn": "相机", "phonetic": "哥弄", "thai": "กล้อง"}, {"id": 283, "catId": 10, "cn": "电脑", "phonetic": "computer", "thai": "คอมพิวเตอร์"}, {"id": 284, "catId": 10, "cn": "下载", "phonetic": "刀 ně", "thai": "ดาวน์โหลด"}, {"id": 285, "catId": 10, "cn": "上传", "phonetic": "á噗 lǒ", "thai": "อัปโหลด"}, {"id": 286, "catId": 10, "cn": "通知", "phonetic": "间 de～", "thai": "แจ้งเตือน"}];
-  var BUILTIN_EXAMPLES = {"2": {"thai": "เสื้อตัวนี้ราคาเท่าไหร่ครับ", "cn": "这件衣服多少钱？", "tokens": [{"t": "เสื้อ", "p": "sì a", "m": "衣服"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ราคา", "p": "拉 咖", "m": "价格"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "5": {"thai": "ผมชอบตัวนี้ครับ", "cn": "我喜欢这件。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "ชอบ", "p": "chào", "m": "喜欢"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "8": {"thai": "ขอลองตัวนี้ได้ไหมครับ", "cn": "请问可以试一下这件吗？", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ลอง", "p": "lǒng", "m": "试"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "9": {"thai": "ตัวนี้คับไป มีไซส์ใหญ่ไหม", "cn": "这件太小了，有大码吗？", "tokens": [{"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "คับไป", "p": "ka 拜", "m": "太小/太紧了"}, {"t": "มี", "p": "眯", "m": "有"}, {"t": "ไซส์ใหญ่", "p": "saí yaei", "m": "大码"}, {"t": "ไหม", "p": "mai", "m": "吗"}]}, "13": {"thai": "ใส่แล้วพอดีเลยครับ", "cn": "穿上刚刚好。", "tokens": [{"t": "ใส่", "p": "sai", "m": "穿"}, {"t": "แล้ว", "p": "liao", "m": "了"}, {"t": "พอดีเลย", "p": "破 第 le a", "m": "刚刚好"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "15": {"thai": "ลดราคาได้อีกไหมครับ", "cn": "还能再打点折吗？", "tokens": [{"t": "ลดราคา", "p": "lò 拉 咖", "m": "打折"}, {"t": "ได้", "p": "dai", "m": "可以"}, {"t": "อีก", "p": "ìik", "m": "再/还"}, {"t": "ไหม", "p": "mai", "m": "吗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "18": {"thai": "คืนนี้ไปเดินตลาดกันไหม", "cn": "今晚一起去逛夜市吗？", "tokens": [{"t": "คืนนี้", "p": "khuen níi", "m": "今晚"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "เดิน", "p": "doen", "m": "走/逛"}, {"t": "ตลาด", "p": "搭拉", "m": "市场/夜市"}, {"t": "กันไหม", "p": "gan mái", "m": "一起吗"}]}, "20": {"thai": "วันนี้วันอะไรครับ", "cn": "今天星期几？", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "วันอะไร", "p": "万阿莱", "m": "星期几"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "30": {"thai": "วันหลังเจอกันใหม่นะ", "cn": "改天再见呀。", "tokens": [{"t": "วันหลัง", "p": "万狼", "m": "今后/改天"}, {"t": "เจอกันใหม่", "p": "zè 干 mai", "m": "下次见"}, {"t": "นะ", "p": "ná", "m": "语气词呀"}]}, "42": {"thai": "ตอนนี้คุณอยู่ที่ไหน", "cn": "你现在在哪里？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "อยู่ที่ไหน", "p": "哟 ti 来", "m": "在哪里"}]}, "54": {"thai": "ผมกำลังเรียนภาษาไทยอยู่ครับ", "cn": "我正在学泰语呢。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "กำลัง", "p": "肛 m -lang", "m": "正在"}, {"t": "เรียน", "p": "连", "m": "学"}, {"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}, {"t": "อยู่", "p": "yǒ", "m": "正在(句尾)"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "58": {"thai": "พรุ่งนี้คุณว่างไหม", "cn": "明天你有空吗？", "tokens": [{"t": "พรุ่งนี้", "p": "phrûng-níi", "m": "明天"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ว่างไหม", "p": "旺 mai", "m": "有空吗"}]}, "65": {"thai": "เอาไข่เจียวหมูสับหนึ่งจานครับ", "cn": "要一份肉末炒鸡蛋。", "tokens": [{"t": "เอา", "p": "奥", "m": "要"}, {"t": "ไข่เจียว", "p": "凯交", "m": "炒鸡蛋"}, {"t": "หมูสับ", "p": "mǔu sa", "m": "猪肉末"}, {"t": "หนึ่งจาน", "p": "nùeng jaan", "m": "一盘"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "66": {"thai": "เพิ่มไข่ดาวหนึ่งฟองครับ", "cn": "加一个煎蛋。", "tokens": [{"t": "เพิ่ม", "p": "phôem", "m": "增加/加"}, {"t": "ไข่ดาว", "p": "凯 刀", "m": "煎蛋"}, {"t": "หนึ่งฟอง", "p": "nùeng fong", "m": "一颗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "80": {"thai": "หิวแล้ว ไปกินข้าวกันเถอะ", "cn": "饿了，一起去吃饭吧。", "tokens": [{"t": "หิว", "p": "q～", "m": "饿"}, {"t": "แล้ว", "p": "liao", "m": "了"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "กินข้าว", "p": "gin khâao", "m": "吃饭"}, {"t": "กันเถอะ", "p": "gan thòe", "m": "一起吧"}]}, "82": {"thai": "ไม่ใส่ผักชีนะครับ", "cn": "不放香菜哦。", "tokens": [{"t": "ไม่ใส่", "p": "没 sai", "m": "不放"}, {"t": "ผักชี", "p": "phàk chii", "m": "香菜"}, {"t": "นะครับ", "p": "ná khráp", "m": "礼貌语气"}]}, "83": {"thai": "อันนี้เอากลับบ้านครับ", "cn": "这个打包带走。", "tokens": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เอา", "p": "奥", "m": "要/拿"}, {"t": "กลับบ้าน", "p": "嘎半", "m": "回家/打包"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "85": {"thai": "เชิญนั่งข้างในเลยครับ", "cn": "请里面坐吧。", "tokens": [{"t": "เชิญนั่ง", "p": "chēn 浪", "m": "请坐"}, {"t": "ข้างใน", "p": "khâang nai", "m": "里面"}, {"t": "เลยครับ", "p": "loei khráp", "m": "吧/请"}]}, "104": {"thai": "ถึงแล้วครับ จอดตรงนี้ได้เลย", "cn": "到了，停在这里就行。", "tokens": [{"t": "ถึงแล้ว", "p": "těng liu～", "m": "到了"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "จอด", "p": "jòt", "m": "停车"}, {"t": "ตรงนี้", "p": "trong níi", "m": "这里"}, {"t": "ได้เลย", "p": "dai loei", "m": "就可以"}]}, "109": {"thai": "ตอนนี้คุณจะไปไหนครับ", "cn": "你现在要去哪里？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "จะ", "p": "za", "m": "将要"}, {"t": "ไปไหน", "p": "bai lai", "m": "去哪"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "112": {"thai": "ผมเรียนอยู่ที่กรุงเทพฯ ครับ", "cn": "我在曼谷读书。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียนอยู่", "p": "liāng yo", "m": "正在读/学"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "กรุงเทพฯ", "p": "哥龙-特", "m": "曼谷"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "121": {"thai": "วันนี้อากาศร้อนมากเลย", "cn": "今天天气真热啊。", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "อากาศ", "p": "啊 噶", "m": "天气"}, {"t": "ร้อนมาก", "p": "ló mâak", "m": "很热"}, {"t": "เลย", "p": "loei", "m": "真/非常"}]}, "139": {"thai": "ภาษาไทยไม่ยาก ง่ายนิดเดียว", "cn": "泰语不难，很简单。", "tokens": [{"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}, {"t": "ไม่ยาก", "p": "mai yâak", "m": "不难"}, {"t": "ง่าย", "p": "ngai", "m": "简单"}, {"t": "นิดเดียว", "p": "nít diao", "m": "一点点/非常"}]}, "151": {"thai": "คุณชื่อเล่นชื่ออะไรครับ", "cn": "你的小名叫什么？", "tokens": [{"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ชื่อเล่น", "p": "赤 练", "m": "小名"}, {"t": "ชื่ออะไร", "p": "chûe à-rai", "m": "叫什么"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "162": {"thai": "สวัสดีครับ ช่วงนี้สบายดีไหม", "cn": "你好，最近好吗？", "tokens": [{"t": "สวัสดีครับ", "p": "sà-wàt-dii khráp", "m": "你好"}, {"t": "ช่วงนี้", "p": "创尼", "m": "最近"}, {"t": "สบายดีไหม", "p": "sa 拜滴 mai", "m": "你好吗"}]}, "164": {"thai": "คิดถึงคุณมากเลยครับ", "cn": "非常想你。", "tokens": [{"t": "คิดถึง", "p": "kei 腾～", "m": "想念"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "มากเลย", "p": "mâak loei", "m": "非常"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "180": {"thai": "โอเคครับ เจอกันใหม่นะ", "cn": "好的，下次见呀。", "tokens": [{"t": "โอเค", "p": "oo-khee", "m": "好的/OK"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "เจอกันใหม่", "p": "zè 干 mai", "m": "下次见"}, {"t": "นะ", "p": "ná", "m": "呀"}]}, "194": {"thai": "ขอโทษครับ ผมไม่เข้าใจ", "cn": "不好意思，我听不懂。", "tokens": [{"t": "ขอโทษ", "p": "khǒo-thôot", "m": "对不起/不好意思"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ไม่เข้าใจ", "p": "mei 靠栽", "m": "听不懂/不明白"}]}, "198": {"thai": "อันไหนก็ได้ แล้วแต่คุณเลย", "cn": "哪个都行，随便你。", "tokens": [{"t": "อันไหน", "p": "安 nái", "m": "哪个"}, {"t": "ก็ได้", "p": "gò dai", "m": "都行/都可以"}, {"t": "แล้วแต่", "p": "聊 dei", "m": "随/看"}, {"t": "คุณเลย", "p": "坤 loei", "m": "你吧"}]}, "208": {"thai": "ตอนนี้คุณทำอะไรอยู่ครับ", "cn": "你现在在干嘛呢？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ทำอะไรอยู่", "p": "他 mai 来 yo", "m": "在干嘛"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "214": {"thai": "ตอนนี้ทำไงดีครับ", "cn": "现在怎么办好呢？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "ทำไงดี", "p": "汤母 iD", "m": "怎么办"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "220": {"thai": "อันนี้เท่าไหร่ครับ", "cn": "这个多少钱？", "tokens": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "254": {"thai": "ขอดูอันนั้นหน่อยครับ", "cn": "给我看一下那个。", "tokens": [{"t": "ขอดู", "p": "kǒ du", "m": "给我看"}, {"t": "อันนั้น", "p": "安 nán", "m": "那个"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "265": {"thai": "รอสักครู่นะครับ", "cn": "请等一下哦。", "tokens": [{"t": "รอสักครู่", "p": "rao sa ku", "m": "请等一下"}, {"t": "นะครับ", "p": "ná khráp", "m": "礼貌语气"}]}, "275": {"thai": "ผมเรียนปริญญาโทที่มหาวิทยาลัยสยาม", "cn": "我在暹罗大学读硕士。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียน", "p": "连", "m": "读/学"}, {"t": "ปริญญาโท", "p": "pa-rin-yaa thoo", "m": "硕士"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "มหาวิทยาลัย", "p": "mà há lai", "m": "大学"}, {"t": "สยาม", "p": "sà-yǎam", "m": "暹罗"}]}, "281": {"thai": "ขอชาร์จแบตมือถือหน่อยได้ไหม", "cn": "请问可以给手机充一下电吗？", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ชาร์จแบต", "p": "缠 but", "m": "充电"}, {"t": "มือถือ", "p": "me té", "m": "手机"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}]}};
+  var BUILTIN_EXAMPLES = {"2": {"thai": "เสื้อตัวนี้ราคาเท่าไหร่ครับ", "cn": "这件衣服多少钱？", "tokens": [{"t": "เสื้อ", "p": "sì a", "m": "衣服"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ราคา", "p": "拉 咖", "m": "价格"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "5": {"thai": "ผมชอบตัวนี้ครับ", "cn": "我喜欢这件。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "ชอบ", "p": "chào", "m": "喜欢"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "8": {"thai": "ขอลองตัวนี้ได้ไหมครับ", "cn": "请问可以试一下这件吗？", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ลอง", "p": "lǒng", "m": "试"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "9": {"thai": "ตัวนี้คับไป มีไซส์ใหญ่ไหม", "cn": "这件太小了，有大码吗？", "tokens": [{"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "คับไป", "p": "ka 拜", "m": "太小/太紧了"}, {"t": "มี", "p": "眯", "m": "有"}, {"t": "ไซส์ใหญ่", "p": "saí yaei", "m": "大码"}, {"t": "ไหม", "p": "mai", "m": "吗"}]}, "13": {"thai": "ใส่แล้วพอดีเลยครับ", "cn": "穿上刚刚好。", "tokens": [{"t": "ใส่", "p": "sai", "m": "穿"}, {"t": "แล้ว", "p": "liao", "m": "了"}, {"t": "พอดีเลย", "p": "破 第 le a", "m": "刚刚好"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "15": {"thai": "ลดราคาได้อีกไหมครับ", "cn": "还能再打点折吗？", "tokens": [{"t": "ลดราคา", "p": "lò 拉 咖", "m": "打折"}, {"t": "ได้", "p": "dai", "m": "可以"}, {"t": "อีก", "p": "ìik", "m": "再/还"}, {"t": "ไหม", "p": "mai", "m": "吗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "18": {"thai": "คืนนี้ไปเดินตลาดกันไหม", "cn": "今晚一起去逛夜市吗？", "tokens": [{"t": "คืนนี้", "p": "khuen níi", "m": "今晚"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "เดิน", "p": "doen", "m": "走/逛"}, {"t": "ตลาด", "p": "搭拉", "m": "市场/夜市"}, {"t": "กันไหม", "p": "gan mái", "m": "一起吗"}]}, "20": {"thai": "วันนี้วันอะไรครับ", "cn": "今天星期几？", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "วันอะไร", "p": "万阿莱", "m": "星期几"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "30": {"thai": "วันหลังเจอกันใหม่นะ", "cn": "改天再见呀。", "tokens": [{"t": "วันหลัง", "p": "万狼", "m": "今后/改天"}, {"t": "เจอกันใหม่", "p": "zè 干 mai", "m": "下次见"}, {"t": "นะ", "p": "ná", "m": "语气词呀"}]}, "42": {"thai": "ตอนนี้คุณอยู่ที่ไหน", "cn": "你现在在哪里？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "อยู่ที่ไหน", "p": "哟 ti 来", "m": "在哪里"}]}, "54": {"thai": "ผมกำลังเรียนภาษาไทยอยู่ครับ", "cn": "我正在学泰语呢。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "กำลัง", "p": "肛 m -lang", "m": "正在"}, {"t": "เรียน", "p": "连", "m": "学"}, {"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}, {"t": "อยู่", "p": "yǒ", "m": "正在(句尾)"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "58": {"thai": "พรุ่งนี้คุณว่างไหม", "cn": "明天你有空吗？", "tokens": [{"t": "พรุ่งนี้", "p": "phrûng-níi", "m": "明天"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ว่างไหม", "p": "旺 mai", "m": "有空吗"}]}, "65": {"thai": "เอาไข่เจียวหมูสับหนึ่งจานครับ", "cn": "要一份肉末炒鸡蛋。", "tokens": [{"t": "เอา", "p": "奥", "m": "要"}, {"t": "ไข่เจียว", "p": "凯交", "m": "炒鸡蛋"}, {"t": "หมูสับ", "p": "mǔu sa", "m": "猪肉末"}, {"t": "หนึ่งจาน", "p": "nùeng jaan", "m": "一盘"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "66": {"thai": "เพิ่มไข่ดาวหนึ่งฟองครับ", "cn": "加一个煎蛋。", "tokens": [{"t": "เพิ่ม", "p": "phôem", "m": "增加/加"}, {"t": "ไข่ดาว", "p": "凯 刀", "m": "煎蛋"}, {"t": "หนึ่งฟอง", "p": "nùeng fong", "m": "一颗"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "80": {"thai": "หิวแล้ว ไปกินข้าวกันเถอะ", "cn": "饿了，一起去吃饭吧。", "tokens": [{"t": "หิว", "p": "q～", "m": "饿"}, {"t": "แล้ว", "p": "liao", "m": "了"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "กินข้าว", "p": "gin khâao", "m": "吃饭"}, {"t": "กันเถอะ", "p": "gan thòe", "m": "一起吧"}]}, "82": {"thai": "ไม่ใส่ผักชีนะครับ", "cn": "不放香菜哦。", "tokens": [{"t": "ไม่ใส่", "p": "没 sai", "m": "不放"}, {"t": "ผักชี", "p": "phàk chii", "m": "香菜"}, {"t": "นะครับ", "p": "ná khráp", "m": "礼貌语气"}]}, "83": {"thai": "อันนี้เอากลับบ้านครับ", "cn": "这个打包带走。", "tokens": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เอา", "p": "奥", "m": "要/拿"}, {"t": "กลับบ้าน", "p": "嘎半", "m": "回家/打包"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "85": {"thai": "เชิญนั่งข้างในเลยครับ", "cn": "请里面坐吧。", "tokens": [{"t": "เชิญนั่ง", "p": "chēn 浪", "m": "请坐"}, {"t": "ข้างใน", "p": "khâang nai", "m": "里面"}, {"t": "เลยครับ", "p": "loei khráp", "m": "吧/请"}]}, "104": {"thai": "ถึงแล้วครับ จอดตรงนี้ได้เลย", "cn": "到了，停在这里就行。", "tokens": [{"t": "ถึงแล้ว", "p": "těng liu～", "m": "到了"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "จอด", "p": "jòt", "m": "停车"}, {"t": "ตรงนี้", "p": "trong níi", "m": "这里"}, {"t": "ได้เลย", "p": "dai loei", "m": "就可以"}]}, "109": {"thai": "ตอนนี้คุณจะไปไหนครับ", "cn": "你现在要去哪里？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "จะ", "p": "za", "m": "将要"}, {"t": "ไปไหน", "p": "bai lai", "m": "去哪"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "112": {"thai": "ผมเรียนอยู่ที่กรุงเทพฯ ครับ", "cn": "我在曼谷读书。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียนอยู่", "p": "liāng yo", "m": "正在读/学"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "กรุงเทพฯ", "p": "哥龙-特", "m": "曼谷"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "121": {"thai": "วันนี้อากาศร้อนมากเลย", "cn": "今天天气真热啊。", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "อากาศ", "p": "啊 噶", "m": "天气"}, {"t": "ร้อนมาก", "p": "ló mâak", "m": "很热"}, {"t": "เลย", "p": "loei", "m": "真/非常"}]}, "139": {"thai": "ภาษาไทยไม่ยาก ง่ายนิดเดียว", "cn": "泰语不难，很简单。", "tokens": [{"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}, {"t": "ไม่ยาก", "p": "mai yâak", "m": "不难"}, {"t": "ง่าย", "p": "ngai", "m": "简单"}, {"t": "นิดเดียว", "p": "nít diao", "m": "一点点/非常"}]}, "151": {"thai": "คุณชื่อเล่นชื่ออะไรครับ", "cn": "你的小名叫什么？", "tokens": [{"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ชื่อเล่น", "p": "赤 练", "m": "小名"}, {"t": "ชื่ออะไร", "p": "chûe à-rai", "m": "叫什么"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "162": {"thai": "สวัสดีครับ ช่วงนี้สบายดีไหม", "cn": "你好，最近好吗？", "tokens": [{"t": "สวัสดีครับ", "p": "sà-wàt-dii khráp", "m": "你好"}, {"t": "ช่วงนี้", "p": "创尼", "m": "最近"}, {"t": "สบายดีไหม", "p": "sa 拜滴 mai", "m": "你好吗"}]}, "164": {"thai": "คิดถึงคุณมากเลยครับ", "cn": "非常想你。", "tokens": [{"t": "คิดถึง", "p": "kei 腾～", "m": "想念"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "มากเลย", "p": "mâak loei", "m": "非常"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "180": {"thai": "โอเคครับ เจอกันใหม่นะ", "cn": "好的，下次见呀。", "tokens": [{"t": "โอเค", "p": "oo-khee", "m": "好的/OK"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "เจอกันใหม่", "p": "zè 干 mai", "m": "下次见"}, {"t": "นะ", "p": "ná", "m": "呀"}]}, "194": {"thai": "ขอโทษครับ ผมไม่เข้าใจ", "cn": "不好意思，我听不懂。", "tokens": [{"t": "ขอโทษ", "p": "khǒo-thôot", "m": "对不起/不好意思"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ไม่เข้าใจ", "p": "mei 靠栽", "m": "听不懂/不明白"}]}, "198": {"thai": "อันไหนก็ได้ แล้วแต่คุณเลย", "cn": "哪个都行，随便你。", "tokens": [{"t": "อันไหน", "p": "安 nái", "m": "哪个"}, {"t": "ก็ได้", "p": "gò dai", "m": "都行/都可以"}, {"t": "แล้วแต่", "p": "聊 dei", "m": "随/看"}, {"t": "คุณเลย", "p": "坤 loei", "m": "你吧"}]}, "208": {"thai": "ตอนนี้คุณทำอะไรอยู่ครับ", "cn": "你现在在干嘛呢？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ทำอะไรอยู่", "p": "他 mai 来 yo", "m": "在干嘛"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "214": {"thai": "ตอนนี้ทำไงดีครับ", "cn": "现在怎么办好呢？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "ทำไงดี", "p": "汤母 iD", "m": "怎么办"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "220": {"thai": "อันนี้เท่าไหร่ครับ", "cn": "这个多少钱？", "tokens": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "254": {"thai": "ขอดูอันนั้นหน่อยครับ", "cn": "给我看一下那个。", "tokens": [{"t": "ขอดู", "p": "kǒ du", "m": "给我看"}, {"t": "อันนั้น", "p": "安 nán", "m": "那个"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}, {"t": "ครับ", "p": "khráp", "m": "礼貌尾音"}]}, "265": {"thai": "รอสักครู่นะครับ", "cn": "请等一下哦。", "tokens": [{"t": "รอสักครู่", "p": "rao sa ku", "m": "请等一下"}, {"t": "นะครับ", "p": "ná khráp", "m": "礼貌语气"}]}, "275": {"thai": "ผมเรียนปริญญาโทที่มหาวิทยาลัยสยาม", "cn": "我在暹罗大学读硕士。", "tokens": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียน", "p": "连", "m": "读/学"}, {"t": "ปริญญาโท", "p": "pa-rin-yaa thoo", "m": "硕士"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "มหาวิทยาลัย", "p": "mà há lai", "m": "大学"}, {"t": "สยาม", "p": "sà-yǎam", "m": "暹罗"}]}, "281": {"thai": "ขอชาร์จแบตมือถือหน่อยได้ไหม", "cn": "请问可以给手机充一下电吗？", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ชาร์จแบต", "p": "缠 but", "m": "充电"}, {"t": "มือถือ", "p": "me té", "m": "手机"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}]}, "1": {"thai": "หมวกใบนี้สวยดีนะ ซื้อที่ไหน", "cn": "这顶帽子挺好看的，在哪买的？", "tokens": [{"t": "หมวก", "p": "木哇-", "m": "帽子"}, {"t": "ใบนี้", "p": "bai níi", "m": "这顶(量词ใบ)"}, {"t": "สวยดี", "p": "sǔai dii", "m": "挺好看"}, {"t": "ซื้อที่ไหน", "p": "súer thîi-nǎi", "m": "在哪买的"}]}, "3": {"thai": "กางเกงตัวนี้ใส่สบายมาก", "cn": "这条裤子穿着很舒服。", "tokens": [{"t": "กางเกง", "p": "刚 -根", "m": "裤子"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这条(量词ตัว)"}, {"t": "ใส่สบาย", "p": "sai sà-baai", "m": "穿着舒服"}, {"t": "มาก", "p": "mâak", "m": "非常"}]}, "4": {"thai": "รองเท้าคู่นี้ราคาเท่าไหร่ครับ", "cn": "这双鞋子多少钱？", "tokens": [{"t": "รองเท้า", "p": "rōng táo", "m": "鞋子"}, {"t": "คู่นี้", "p": "khûu níi", "m": "这双(量词คู่)"}, {"t": "ราคา", "p": "拉 咖", "m": "价格"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}]}, "10": {"thai": "เสื้อตัวนี้หลวมไปหน่อย มีเล็กกว่านี้ไหม", "cn": "这件衣服有点大，有小一点的吗？", "tokens": [{"t": "เสื้อ", "p": "sì a", "m": "衣服"}, {"t": "หลวมไป", "p": "luan 拜", "m": "太大了"}, {"t": "หน่อย", "p": "nuoyi", "m": "有点"}, {"t": "มีเล็กกว่านี้ไหม", "p": "mii lék gwàa níi mǎi", "m": "有更小的吗"}]}, "16": {"thai": "จ่ายเงินตรงไหนครับ สแกนได้ไหม", "cn": "在哪里付钱？可以扫码吗？", "tokens": [{"t": "จ่ายเงิน", "p": "zaī ēng", "m": "付钱"}, {"t": "ตรงไหน", "p": "trong-nǎi", "m": "哪里"}, {"t": "สแกน", "p": "sà-gaaen", "m": "扫码"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}]}, "25": {"thai": "วันศุกร์เย็นไปกินข้าวด้วยกันไหม", "cn": "周五晚上一起去吃饭吗？", "tokens": [{"t": "วันศุกร์", "p": "万素-", "m": "星期五"}, {"t": "เย็น", "p": "烟", "m": "晚上"}, {"t": "ไปกินข้าว", "p": "拜 gin khâao", "m": "去吃饭"}, {"t": "ด้วยกันไหม", "p": "瑞杆 mai", "m": "一起吗"}]}, "37": {"thai": "ช่วงนี้งานยุ่งไหมครับ", "cn": "最近工作/学习忙吗？", "tokens": [{"t": "ช่วงนี้", "p": "创尼", "m": "最近"}, {"t": "งาน", "p": "ngaan", "m": "工作/事"}, {"t": "ยุ่งไหม", "p": "yûng mǎi", "m": "忙吗"}]}, "43": {"thai": "ตอนนี้กี่โมงแล้วครับ", "cn": "现在几点了？", "tokens": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "กี่โมง", "p": "geī mo", "m": "几点"}, {"t": "แล้ว", "p": "liu", "m": "了"}]}, "61": {"thai": "ต้มยำกุ้งร้านนี้อร่อยมาก", "cn": "这家店的冬阴功虾汤很好吃。", "tokens": [{"t": "ต้มยำ", "p": "tôm yam", "m": "冬阴功"}, {"t": "กุ้ง", "p": "共", "m": "虾"}, {"t": "ร้านนี้", "p": "ráan níi", "m": "这家店"}, {"t": "อร่อยมาก", "p": "à-ròi mâak", "m": "非常好吃"}]}, "73": {"thai": "ขอน้ำเปล่าไม่ใส่น้ำแข็งครับ", "cn": "要白开水，不加冰。", "tokens": [{"t": "ขอ", "p": "kǒ", "m": "要/请求"}, {"t": "น้ำเปล่า", "p": "拿 m plàao", "m": "白水"}, {"t": "ไม่ใส่", "p": "没 sai", "m": "不加/不放"}, {"t": "น้ำแข็ง", "p": "nám 慷", "m": "冰块"}]}, "74": {"thai": "หมูย่างร้านนี้หอมมากเลย", "cn": "这家店的烤猪肉真香啊。", "tokens": [{"t": "หมู", "p": "mǔu", "m": "猪肉"}, {"t": "ย่าง", "p": "样", "m": "烤"}, {"t": "ร้านนี้", "p": "ráan níi", "m": "这家店"}, {"t": "หอมมาก", "p": "红 ma～", "m": "很香"}]}, "89": {"thai": "วันนี้เรานั่งรถไฟฟ้าไปดีกว่า", "cn": "今天我们坐轻轨去比较好。", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "เรา", "p": "rāo", "m": "我们"}, {"t": "นั่งรถไฟฟ้า", "p": "nang ró fai-fáa", "m": "坐轻轨/地铁"}, {"t": "ไป", "p": "拜", "m": "去"}, {"t": "ดีกว่า", "p": "dii gwàa", "m": "比较好"}]}, "124": {"thai": "เดินนานแล้ว หิวน้ำจังเลย", "cn": "走了好久，好口渴啊。", "tokens": [{"t": "เดิน", "p": "doen", "m": "走"}, {"t": "นานแล้ว", "p": "-nan 嗯 liao", "m": "好久了"}, {"t": "หิวน้ำ", "p": "hǐu nám", "m": "口渴(口语)"}, {"t": "จังเลย", "p": "jang loei", "m": "真/好…啊"}]}, "157": {"thai": "คนนี้เป็นเพื่อนที่มหาวิทยาลัยครับ", "cn": "这位是我大学同学/朋友。", "tokens": [{"t": "คนนี้", "p": "坤 尼", "m": "这位"}, {"t": "เป็น", "p": "ben", "m": "是"}, {"t": "เพื่อน", "p": "pè 恩", "m": "朋友"}, {"t": "ที่มหาวิทยาลัย", "p": "替 mà há lai", "m": "在大学"}]}, "177": {"thai": "วันนี้เรียนทั้งวัน เหนื่อยมากเลย", "cn": "今天上了一整天课，好累啊。", "tokens": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "เรียน", "p": "连", "m": "上课/学习"}, {"t": "ทั้งวัน", "p": "tháng wan", "m": "一整天"}, {"t": "เหนื่อยมาก", "p": "le A mâak", "m": "非常累"}]}, "247": {"thai": "วันหยุดต้องซักผ้ากับทำความสะอาดห้อง", "cn": "休息日要洗衣服和打扫房间。", "tokens": [{"t": "วันหยุด", "p": "万 yǒ", "m": "休息日"}, {"t": "ต้อง", "p": "tông", "m": "必须/要"}, {"t": "ซักผ้า", "p": "sa 怕", "m": "洗衣服"}, {"t": "กับ", "p": "噶", "m": "和"}, {"t": "ทำความสะอาดห้อง", "p": "tham khwaam sà-àat hông", "m": "打扫房间"}]}, "272": {"thai": "ขอโทษครับ ผมลืมเอาโทรศัพท์มา", "cn": "不好意思，我忘记带手机来了。", "tokens": [{"t": "ขอโทษ", "p": "khǒo-thôot", "m": "不好意思"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ลืม", "p": "le 木", "m": "忘记"}, {"t": "เอาโทรศัพท์มา", "p": "ao 托 拉 sa 妈", "m": "带手机来"}]}};
   var SENTENCE_DRILLS = [{"id": "sd1", "cat": "衣服购物", "cn": "这件衣服多少钱？", "thai": "เสื้อตัวนี้ราคาเท่าไหร่", "phonetic": "sì a · 剁 尼 · 拉 咖 · 涛 奶", "blocks": [{"t": "เสื้อ", "p": "sì a", "m": "衣服"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ราคา", "p": "拉 咖", "m": "价格"}, {"t": "เท่าไหร่", "p": "涛 奶", "m": "多少"}]}, {"id": "sd2", "cat": "衣服购物", "cn": "可以试一下这件吗？", "thai": "ขอลองตัวนี้ได้ไหม", "phonetic": "kǒ · lǒng · 剁 尼 · dai mai", "blocks": [{"t": "ขอ", "p": "kǒ", "m": "请求"}, {"t": "ลอง", "p": "lǒng", "m": "试"}, {"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "ได้ไหม", "p": "dai mai", "m": "可以吗"}]}, {"id": "sd3", "cat": "衣服购物", "cn": "这件太大了，有小码吗？", "thai": "ตัวนี้หลวมไปมีไซส์เล็กไหม", "phonetic": "剁 尼 · luan 拜 · 眯 · saí lei · mai", "blocks": [{"t": "ตัวนี้", "p": "剁 尼", "m": "这件"}, {"t": "หลวมไป", "p": "luan 拜", "m": "太大了"}, {"t": "มี", "p": "眯", "m": "有"}, {"t": "ไซส์เล็ก", "p": "saí lei", "m": "小码"}, {"t": "ไหม", "p": "mai", "m": "吗"}]}, {"id": "sd4", "cat": "时间星期", "cn": "今天星期几？", "thai": "วันนี้วันอะไร", "phonetic": "万尼 · 万阿莱", "blocks": [{"t": "วันนี้", "p": "万尼", "m": "今天"}, {"t": "วัน", "p": "万", "m": "日/星期"}, {"t": "อะไร", "p": "阿莱", "m": "什么"}]}, {"id": "sd5", "cat": "时间星期", "cn": "明天你有空吗？", "thai": "พรุ่งนี้คุณว่างไหม", "phonetic": "phrûng-níi · 坤 · 旺 mai", "blocks": [{"t": "พรุ่งนี้", "p": "phrûng-níi", "m": "明天"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ว่างไหม", "p": "旺 mai", "m": "有空吗"}]}, {"id": "sd6", "cat": "时间星期", "cn": "我正在学泰语。", "thai": "ผมกำลังเรียนภาษาไทย", "phonetic": "po · 肛 m -lang · 连 · paa-sǎa thai", "blocks": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "กำลัง", "p": "肛 m -lang", "m": "正在"}, {"t": "เรียน", "p": "连", "m": "学"}, {"t": "ภาษาไทย", "p": "paa-sǎa thai", "m": "泰语"}]}, {"id": "sd7", "cat": "饮食点餐", "cn": "不放香菜，加一个煎蛋。", "thai": "ไม่ใส่ผักชีเพิ่มไข่ดาว", "phonetic": "没 sai · phàk chii · phôem · 凯 刀", "blocks": [{"t": "ไม่ใส่", "p": "没 sai", "m": "不放"}, {"t": "ผักชี", "p": "phàk chii", "m": "香菜"}, {"t": "เพิ่ม", "p": "phôem", "m": "加"}, {"t": "ไข่ดาว", "p": "凯 刀", "m": "煎蛋"}]}, {"id": "sd8", "cat": "饮食点餐", "cn": "这个打包带走。", "thai": "อันนี้เอากลับบ้าน", "phonetic": "安 尼 · 奥 · 嘎半", "blocks": [{"t": "อันนี้", "p": "安 尼", "m": "这个"}, {"t": "เอา", "p": "奥", "m": "要"}, {"t": "กลับบ้าน", "p": "嘎半", "m": "回家/打包"}]}, {"id": "sd9", "cat": "饮食点餐", "cn": "要一份猪肉末炒鸡蛋。", "thai": "เอาไข่เจียวหมูสับ", "phonetic": "奥 · 凯交 · mǔu sa", "blocks": [{"t": "เอา", "p": "奥", "m": "要"}, {"t": "ไข่เจียว", "p": "凯交", "m": "炒鸡蛋"}, {"t": "หมูสับ", "p": "mǔu sa", "m": "猪肉末"}]}, {"id": "sd10", "cat": "出行交通", "cn": "你现在要去哪里？", "thai": "ตอนนี้คุณจะไปไหน", "phonetic": "东 尼 · 坤 · za · bai lai", "blocks": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "จะ", "p": "za", "m": "要/将"}, {"t": "ไปไหน", "p": "bai lai", "m": "去哪"}]}, {"id": "sd11", "cat": "出行交通", "cn": "到了，停在这里。", "thai": "ถึงแล้วหยุดที่นี่", "phonetic": "těng liu～ · you · ti 腻", "blocks": [{"t": "ถึงแล้ว", "p": "těng liu～", "m": "到了"}, {"t": "หยุด", "p": "you", "m": "停"}, {"t": "ที่นี่", "p": "ti 腻", "m": "这里"}]}, {"id": "sd12", "cat": "出行交通", "cn": "我在曼谷读书。", "thai": "ผมเรียนอยู่ที่กรุงเทพฯ", "phonetic": "po · liāng yo · 替 · 哥龙-特", "blocks": [{"t": "ผม", "p": "po", "m": "我"}, {"t": "เรียนอยู่", "p": "liāng yo", "m": "在读"}, {"t": "ที่", "p": "替", "m": "在"}, {"t": "กรุงเทพฯ", "p": "哥龙-特", "m": "曼谷"}]}, {"id": "sd13", "cat": "日常社交", "cn": "不好意思，我听不懂。", "thai": "ขอโทษผมไม่เข้าใจ", "phonetic": "khǒo-thôot · po · mei 靠栽", "blocks": [{"t": "ขอโทษ", "p": "khǒo-thôot", "m": "不好意思"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ไม่เข้าใจ", "p": "mei 靠栽", "m": "听不懂"}]}, {"id": "sd14", "cat": "日常社交", "cn": "先等我一下。", "thai": "รอผมก่อนหน่อย", "phonetic": "luo 蓬 gǒng · nuoyi", "blocks": [{"t": "รอ", "p": "lo", "m": "等"}, {"t": "ผม", "p": "po", "m": "我"}, {"t": "ก่อน", "p": "gon", "m": "先"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}]}, {"id": "sd15", "cat": "日常社交", "cn": "给我看一下那个。", "thai": "ขอดูอันนั้นหน่อย", "phonetic": "kǒ du · 安 nán · nuoyi", "blocks": [{"t": "ขอดู", "p": "kǒ du", "m": "给我看"}, {"t": "อันนั้น", "p": "安 nán", "m": "那个"}, {"t": "หน่อย", "p": "nuoyi", "m": "一下"}]}, {"id": "sd16", "cat": "日常社交", "cn": "你现在在干嘛呢？", "thai": "ตอนนี้คุณทำอะไรอยู่", "phonetic": "东 尼 · 坤 · 他 mai 来 yo", "blocks": [{"t": "ตอนนี้", "p": "东 尼", "m": "现在"}, {"t": "คุณ", "p": "坤", "m": "你"}, {"t": "ทำอะไร", "p": "他妈 lai", "m": "干嘛"}, {"t": "อยู่", "p": "yǒ", "m": "正在"}]}];
   var TONES_DATA = [{"title": "第一调 · 中平调 (khaa)", "desc": "类似汉语第一声，但音高略低、平稳滑出", "thai": "คา", "meaning": "卡住 / 茅草"}, {"title": "第二调 · 低调 (khàa)", "desc": "低沉平稳往下压，不要拐弯上扬", "thai": "ข่า", "meaning": "南姜"}, {"title": "第三调 · 降调 (khâa)", "desc": "先略高再干脆滑落，类似汉语第四声", "thai": "ค่า", "meaning": "价值 / 费用"}, {"title": "第四调 · 高调 (kháa)", "desc": "高音略微上挑，清脆有力", "thai": "ค้า", "meaning": "经商 / 买卖"}, {"title": "第五调 · 升调 (khǎa)", "desc": "先低后高明显拐上去，类似汉语第三声带尾音", "thai": "ขา", "meaning": "腿"}];
   var PARTICLES_DATA = [{"thai": "ครับ", "ph": "khráp · 礼貌尾音（男用）", "desc": "句尾加 ครับ 立刻显得礼貌客气，口语常轻读为 kháp（卡布）"}, {"thai": "ค่ะ / คะ", "ph": "khâ / khá · 礼貌尾音（女用）", "desc": "陈述句用 ค่ะ（降调），疑问句用 คะ（高调）"}, {"thai": "นะ", "ph": "ná · 软化语气（呀/哦）", "desc": "放句尾缓和生硬感，如 เจอกันใหม่นะ（下次见呀）"}, {"thai": "สิ", "ph": "sì · 催促 / 肯定（吧/咯）", "desc": "口语常说 ซิ（xi），如 ไม่รู้สิ（我不知道咯）"}, {"thai": "เหรอ", "ph": "rǒ · 疑问惊讶（真的吗）", "desc": "句尾上扬表示反问或确认，如 จริงเหรอ（真的吗？）"}, {"thai": "เลย", "ph": "loei · 干脆 / 非常", "desc": "放动词后表“直接/吧”，放形容词后表“非常”，如 พอดีเลย（刚刚好）"}];
@@ -580,6 +612,15 @@
   function lsSet(k, v) {
     memStore[k] = v;
     try { window.localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function normText(s) {
+    if (!s) return "";
+    var str = String(s);
+    if (typeof str.normalize === "function") {
+      try { str = str.normalize("NFC"); } catch (e) {}
+    }
+    return str;
   }
 
   function getTodayStr() {
@@ -641,6 +682,7 @@
     showTokenCn: false,
     selectedTokenIdx: -1,
     aiExampleLoading: false,
+    exampleVariantMap: {}, // { wordId: variantIndex }
     confirmDelId: null,
 
     // Practice tab UI state
@@ -653,8 +695,8 @@
     quizTotal: 0,
     // Sentence Builder state
     buildIdx: 0,
-    buildPool: [],         // shuffled blocks [{idx, t, p, m}]
-    buildChosen: [],       // array of pool indices
+    buildPool: [],
+    buildChosen: [],
     buildChecked: false,
     buildIsCorrect: false,
     // Flashcard state
@@ -750,10 +792,282 @@
     return CATEGORIES[10];
   }
 
+  // --- Built-in Thai-to-Readable-Phonetic Engine (Works 100% offline & in free mode) ---
+  var THAI_INIT_MAP = {
+    "ก": "g", "ข": "kh", "ฃ": "kh", "ค": "kh", "ฅ": "kh", "ฆ": "kh",
+    "ง": "ng", "จ": "j", "ฉ": "ch", "ช": "ch", "ซ": "s", "ฌ": "ch",
+    "ญ": "y", "ฎ": "d", "ฏ": "dt", "ฐ": "th", "ฑ": "th", "ฒ": "th",
+    "ณ": "n", "ด": "d", "ต": "dt", "ถ": "th", "ท": "th", "ธ": "th",
+    "น": "n", "บ": "b", "ป": "bp", "ผ": "ph", "ฝ": "f", "พ": "ph",
+    "ฟ": "f", "ภ": "ph", "ม": "m", "ย": "y", "ร": "r", "ล": "l",
+    "ว": "w", "ศ": "s", "ษ": "s", "ส": "s", "ห": "h", "ฬ": "l",
+    "อ": "", "ฮ": "h"
+  };
+  var THAI_FINAL_MAP = {
+    "ก": "k", "ข": "k", "ค": "k", "ฆ": "k",
+    "ง": "ng",
+    "จ": "t", "ช": "t", "ซ": "t", "ฎ": "t", "ฏ": "t", "ฐ": "t", "ฑ": "t", "ฒ": "t",
+    "ด": "t", "ต": "t", "ถ": "t", "ท": "t", "ธ": "t", "ศ": "t", "ษ": "t", "ส": "t",
+    "ญ": "n", "ณ": "n", "น": "n", "ร": "n", "ล": "n", "ฬ": "n",
+    "บ": "p", "ป": "p", "พ": "p", "ฟ": "p", "ภ": "p",
+    "ม": "m", "ย": "i", "ว": "o"
+  };
+
+  function isThaiConsonant(ch) {
+    return ch >= "\u0E01" && ch <= "\u0E2E";
+  }
+  function isThaiLeadingVowel(ch) {
+    return ch === "\u0E40" || ch === "\u0E41" || ch === "\u0E42" || ch === "\u0E43" || ch === "\u0E44"; // เ แ โ ใ ไ
+  }
+  function isThaiCombiningMark(ch) {
+    var code = ch.charCodeAt(0);
+    return (code >= 0x0E31 && code <= 0x0E3A) || (code >= 0x0E47 && code <= 0x0E4E);
+  }
+  function isThaiToneMark(ch) {
+    var code = ch.charCodeAt(0);
+    return code >= 0x0E48 && code <= 0x0E4B; // ่ ้ ๊ ๋
+  }
+
+  function transliterateThaiToReadable(thaiText) {
+    var s = normText(thaiText || "").trim();
+    if (!s) return "";
+    // Common high-frequency spoken words dictionary for ultra-accurate natural phonetics
+    var quickDict = {
+      "ครับ": "khráp", "ค่ะ": "khâ", "คะ": "khá", "ไหม": "mǎi", "ไม่": "mâi",
+      "ได้": "dâi", "ไม่ได้": "mâi dâi", "เท่าไหร่": "thâo-rài", "ราคา": "raa-khaa",
+      "ขอบคุณ": "khòp-khun", "ขอโทษ": "khǒo-thôot", "สวัสดี": "sà-wàt-dii",
+      "ห้องน้ำ": "hông-náam", "อยู่ที่ไหน": "yùu thîi-nǎi", "ที่ไหน": "thîi-nǎi",
+      "เช็คบิล": "chék-bin", "เก็บเงิน": "gèp-ngoen", "ไม่เผ็ด": "mâi phèt",
+      "อร่อย": "à-ròi", "หิวน้ำ": "hǐu-náam", "น้ำแข็ง": "nám-khǎeng",
+      "ลดได้ไหม": "lót dâi mǎi", "แพงไป": "phaaeng bpai"
+    };
+    if (quickDict[s]) return quickDict[s];
+
+    var words = s.split(/\s+/);
+    var outWords = [];
+    for (var w = 0; w < words.length; w++) {
+      var word = words[w];
+      if (!/[\u0E00-\u0E7F]/.test(word)) {
+        outWords.push(word);
+        continue;
+      }
+      var syls = [];
+      var i = 0;
+      var len = word.length;
+      while (i < len) {
+        var leadV = "";
+        if (isThaiLeadingVowel(word[i])) {
+          leadV = word[i];
+          i++;
+        }
+        if (i >= len || !isThaiConsonant(word[i])) {
+          if (i < len) i++;
+          continue;
+        }
+        var c1 = word[i];
+        i++;
+        var initSound = THAI_INIT_MAP[c1] !== undefined ? THAI_INIT_MAP[c1] : "";
+        // Silent ห leading cluster (e.g. หน, หม, หล, หร, หว, หย)
+        if (c1 === "ห" && i < len && "นมลรวยญณ".indexOf(word[i]) !== -1) {
+          initSound = THAI_INIT_MAP[word[i]] || "";
+          i++;
+        } else if (i < len && (word[i] === "ร" || word[i] === "ล" || word[i] === "ว") && "กขคปผพตท".indexOf(c1) !== -1) {
+          // True consonant cluster (กร, ปล, ขว, etc.) if followed by vowel or final
+          if (i + 1 < len && (isThaiCombiningMark(word[i + 1]) || "าำะ".indexOf(word[i + 1]) !== -1 || isThaiConsonant(word[i + 1]))) {
+            initSound += (word[i] === "ว" ? "w" : (word[i] === "ร" ? "r" : "l"));
+            i++;
+          }
+        }
+
+        var vowelSound = "";
+        var hasExplicitVowel = false;
+        var toneMark = "";
+
+        while (i < len && (isThaiCombiningMark(word[i]) || "ะาำ".indexOf(word[i]) !== -1)) {
+          var ch = word[i];
+          if (ch === "\u0E4C") { // การันต์ silent marker
+            initSound = "";
+          } else if (isThaiToneMark(ch)) {
+            toneMark = ch;
+          } else if (ch === "\u0E31") { // ั
+            vowelSound = "a"; hasExplicitVowel = true;
+          } else if (ch === "\u0E30") { // ะ
+            vowelSound = "a"; hasExplicitVowel = true;
+          } else if (ch === "\u0E32") { // า
+            vowelSound = "aa"; hasExplicitVowel = true;
+          } else if (ch === "\u0E33") { // ำ
+            vowelSound = "am"; hasExplicitVowel = true;
+          } else if (ch === "\u0E34") { // ิ
+            vowelSound = "i"; hasExplicitVowel = true;
+          } else if (ch === "\u0E35") { // ี
+            vowelSound = "ii"; hasExplicitVowel = true;
+          } else if (ch === "\u0E36") { // ึ
+            vowelSound = "ue"; hasExplicitVowel = true;
+          } else if (ch === "\u0E37") { // ื
+            vowelSound = "uue"; hasExplicitVowel = true;
+          } else if (ch === "\u0E38") { // ุ
+            vowelSound = "u"; hasExplicitVowel = true;
+          } else if (ch === "\u0E39") { // ู
+            vowelSound = "uu"; hasExplicitVowel = true;
+          } else if (ch === "\u0E47") { // ็
+            hasExplicitVowel = true;
+          }
+          i++;
+        }
+
+        if (leadV) {
+          hasExplicitVowel = true;
+          if (leadV === "\u0E40") { // เ
+            if (vowelSound === "ii" && i < len && word[i] === "ย") { vowelSound = "ia"; i++; }
+            else if (vowelSound === "uue" && i < len && word[i] === "อ") { vowelSound = "uea"; i++; }
+            else if (vowelSound === "aa") { vowelSound = "ao"; }
+            else if (vowelSound === "a") { vowelSound = "oe"; }
+            else if (!vowelSound) { vowelSound = "ee"; }
+          } else if (leadV === "\u0E41") { // แ
+            vowelSound = "aae";
+          } else if (leadV === "\u0E42") { // โ
+            vowelSound = "oo";
+          } else if (leadV === "\u0E43" || leadV === "\u0E44") { // ใ ไ
+            vowelSound = "ai";
+          }
+        }
+
+        // Check if next consonant is a final consonant for this syllable
+        var finalSound = "";
+        if (i < len && isThaiConsonant(word[i])) {
+          var nextC = word[i];
+          var afterNext = (i + 1 < len) ? word[i + 1] : "";
+          // If afterNext is silent marker การันต์, consume both
+          if (i + 2 < len && word[i + 2] === "\u0E4C") {
+            i += 3;
+          } else if (!afterNext || (isThaiConsonant(afterNext) && afterNext !== "ร" && afterNext !== "ล" && afterNext !== "ว") || isThaiLeadingVowel(afterNext)) {
+            if (nextC === "อ" && !vowelSound) {
+              vowelSound = "oo"; hasExplicitVowel = true; i++;
+            } else if (nextC === "ว" && (vowelSound === "a" || !vowelSound)) {
+              vowelSound = "ua"; hasExplicitVowel = true; i++;
+            } else if (THAI_FINAL_MAP[nextC] !== undefined && vowelSound !== "am" && vowelSound !== "ai") {
+              finalSound = THAI_FINAL_MAP[nextC];
+              i++;
+            }
+          }
+        }
+
+        if (!hasExplicitVowel) {
+          vowelSound = finalSound ? "o" : "a";
+        }
+
+        var syl = initSound + vowelSound + finalSound;
+        if (syl) syls.push(syl);
+      }
+      outWords.push(syls.length > 0 ? syls.join("-") : word);
+    }
+    return outWords.join(" ");
+  }
+
+  // --- Accurate Thai-Aware Search & Relevance Scoring Engine ---
+  function scoreVocabMatch(w, rawQuery) {
+    var q = normText(rawQuery || "").trim().toLowerCase();
+    if (!q) return 1;
+
+    var thai = normText(w.thai || "").trim().toLowerCase();
+    var cn = normText(w.cn || "").trim().toLowerCase();
+    var ph = normText(w.phonetic || "").trim().toLowerCase();
+    // Core Chinese meaning without parenthetical notes e.g. "会 (未来)" -> "会"
+    var cnCore = cn.replace(/[\(（][^\)）]*[\)）]/g, "").trim();
+
+    // 1. Exact full match -> highest priority (1000)
+    if (thai === q || cn === q || cnCore === q || (ph && ph === q)) {
+      return 1000;
+    }
+
+    // 2. Exact sub-term match split by delimiters (； ; ， , / space) -> (860)
+    var subTerms = (cn + ";" + cnCore + ";" + ph).split(/[;；,，\/\s]+/);
+    for (var s = 0; s < subTerms.length; s++) {
+      var st = subTerms[s].trim();
+      if (st && st === q) return 860;
+    }
+
+    var isThaiQ = /[\u0E00-\u0E7F]/.test(q);
+
+    if (isThaiQ) {
+      // Single Thai character: ONLY match word-start (or consonant right after leading vowel เ แ โ ใ ไ)
+      if (q.length === 1) {
+        if (thai.indexOf(q) === 0) {
+          return 750 - Math.min(200, thai.length * 10);
+        }
+        if (thai.length >= 2 && isThaiLeadingVowel(thai[0]) && thai[1] === q) {
+          return 720 - Math.min(200, thai.length * 10);
+        }
+        // Check space-separated words inside a multi-word Thai phrase
+        var thParts = thai.split(/\s+/);
+        for (var p = 1; p < thParts.length; p++) {
+          if (thParts[p].indexOf(q) === 0 || (thParts[p].length >= 2 && isThaiLeadingVowel(thParts[p][0]) && thParts[p][1] === q)) {
+            return 600 - Math.min(150, thai.length * 8);
+          }
+        }
+        return 0; // Do NOT match lone Thai consonant buried in the middle of words!
+      }
+
+      // Multi-character Thai query (q.length >= 2)
+      var idx = thai.indexOf(q);
+      if (idx === -1) return 0;
+
+      // Reject broken grapheme boundary: query starts with combining mark while preceded by a consonant
+      if (idx > 0 && isThaiCombiningMark(q[0]) && isThaiConsonant(thai[idx - 1])) {
+        return 0;
+      }
+
+      // Check if followed by an attached combining tone/vowel mark that changes the syllable
+      var afterChar = (idx + q.length < thai.length) ? thai[idx + q.length] : "";
+      var hasAttachedDiacritic = afterChar && isThaiCombiningMark(afterChar);
+
+      var lengthBonus = Math.round((q.length / Math.max(1, thai.length)) * 120);
+      if (idx === 0) {
+        return (hasAttachedDiacritic ? 640 : 780) + lengthBonus;
+      }
+      // At a space boundary inside Thai phrase
+      if (thai[idx - 1] === " ") {
+        return (hasAttachedDiacritic ? 580 : 700) + lengthBonus;
+      }
+      // Preceded by a leading vowel at start of word (e.g., query "สื้อ" inside "เสื้อ")
+      if (idx === 1 && isThaiLeadingVowel(thai[0])) {
+        return 680 + lengthBonus;
+      }
+      // Mid-word substring: only allow if query is >= 3 chars so it's meaningful, and rank lower
+      if (q.length >= 3 && !hasAttachedDiacritic) {
+        return 420 + lengthBonus;
+      }
+      return 0;
+    } else {
+      // Non-Thai query (Chinese characters or phonetic letters)
+      if (cnCore.indexOf(q) === 0 || cn.indexOf(q) === 0) {
+        return 760 + Math.round((q.length / Math.max(1, cnCore.length)) * 100);
+      }
+      if (ph && ph.indexOf(q) === 0) {
+        return 730 + Math.round((q.length / Math.max(1, ph.length)) * 100);
+      }
+      // Word boundary match in phonetic (e.g. searching "mai" matches "lǒng dai mai" at word boundary)
+      if (ph) {
+        var phTokens = ph.split(/[\s\-~～\(\)（）]+/);
+        for (var pt = 0; pt < phTokens.length; pt++) {
+          if (phTokens[pt] === q) return 680;
+          if (q.length >= 2 && phTokens[pt].indexOf(q) === 0) return 560;
+        }
+      }
+      if (cn.indexOf(q) !== -1) {
+        return 500 + Math.round((q.length / Math.max(1, cn.length)) * 80);
+      }
+      if (ph && q.length >= 2 && ph.indexOf(q) !== -1) {
+        return 380;
+      }
+      return 0;
+    }
+  }
+
   function getFilteredVocab() {
     var all = getAllVocab();
-    var q = (state.search || "").trim().toLowerCase();
-    var out = [];
+    var q = normText(state.search || "").trim();
+    var scored = [];
     for (var i = 0; i < all.length; i++) {
       var w = all[i];
       if (state.catId !== 0 && w.catId !== state.catId) continue;
@@ -761,79 +1075,261 @@
       if (state.statusFilter === "fuzzy" && !state.starred[w.id]) continue;
       if (state.statusFilter === "mastered" && !state.mastered[w.id]) continue;
       if (state.statusFilter === "custom" && !w.isCustom) continue;
+
       if (q) {
-        var hay = (w.cn + " " + (w.phonetic || "") + " " + w.thai + " " + (w.tip || "")).toLowerCase();
-        if (hay.indexOf(q) === -1) continue;
+        var sc = scoreVocabMatch(w, q);
+        if (sc > 0) {
+          scored.push({ word: w, score: sc });
+        }
+      } else {
+        scored.push({ word: w, score: 0 });
       }
-      out.push(w);
+    }
+
+    if (q) {
+      // Only include tip matches if primary matches < 3 and query is non-Thai >= 2 chars
+      var isThaiQ = /[\u0E00-\u0E7F]/.test(q);
+      if (scored.length < 3 && !isThaiQ && q.length >= 2) {
+        var qLow = q.toLowerCase();
+        var seen = {};
+        for (var s = 0; s < scored.length; s++) seen[scored[s].word.id] = true;
+        for (var j = 0; j < all.length; j++) {
+          var w2 = all[j];
+          if (seen[w2.id]) continue;
+          if (state.catId !== 0 && w2.catId !== state.catId) continue;
+          if (w2.tip && w2.tip.toLowerCase().indexOf(qLow) !== -1) {
+            scored.push({ word: w2, score: 100 });
+          }
+        }
+      }
+      // Sort strictly by relevance score DESC, then shorter Thai word length ASC
+      scored.sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return (a.word.thai || "").length - (b.word.thai || "").length;
+      });
+      // Cap noisy tail to top 30 most relevant results
+      if (scored.length > 30) scored = scored.slice(0, 30);
+    }
+
+    var out = [];
+    for (var k = 0; k < scored.length; k++) {
+      var item = scored[k].word;
+      item._matchScore = scored[k].score;
+      out.push(item);
     }
     return out;
   }
 
-  // Generate or fetch example sentence for any word
-  function getWordExample(w) {
-    if (state.customExamples[w.id]) return state.customExamples[w.id];
-    if (BUILTIN_EXAMPLES[w.id]) return BUILTIN_EXAMPLES[w.id];
-    // Smart contextual sentence template based on category so EVERY word has a sentence immediately
+  // --- Diverse Everyday Example Sentence Engine (Eliminates Repetitive Classifiers) ---
+  function getThaiClassifierInfo(w) {
+    var cn = w.cn || "";
+    var th = w.thai || "";
+    if (/帽|包|盘|碗/.test(cn) || th === "หมวก") return { cls: "ใบ", ph: "bai", cnCls: "顶/个" };
+    if (/鞋|袜|双/.test(cn) || th === "รองเท้า") return { cls: "คู่", ph: "khûu", cnCls: "双" };
+    if (/衣|裤|裙/.test(cn) || th === "เสื้อ" || th === "กางเกง") return { cls: "ตัว", ph: "dtua", cnCls: "件/条" };
+    if (/水|咖啡|茶|冰沙|饮料|杯/.test(cn) || th === "น้ำ" || th === "แก้ว") return { cls: "แก้ว", ph: "gêao", cnCls: "杯" };
+    if (/蛋/.test(cn) || th.indexOf("ไข่") === 0) return { cls: "ฟอง", ph: "fong", cnCls: "颗/个" };
+    if (/手机|电脑|相机|机/.test(cn) || th === "โทรศัพท์" || th === "มือถือ" || th === "คอมพิวเตอร์" || th === "กล้อง") return { cls: "เครื่อง", ph: "khrûeang", cnCls: "部/台" };
+    if (/车|船|飞机/.test(cn)) return { cls: "คัน", ph: "khan", cnCls: "辆" };
+    return { cls: "", ph: "", cnCls: "" };
+  }
+
+  function buildVariedFallbackSentence(w, variant) {
     var th = w.thai;
-    var ph = w.phonetic || "";
+    var ph = w.phonetic || transliterateThaiToReadable(th);
     var cn = w.cn;
-    if (w.catId === 1) {
+    var cat = w.catId;
+    var v = (Number(w.id || 1) + (variant || 0)) % 6;
+    var clsInfo = getThaiClassifierInfo(w);
+
+    // Category 1: Clothes & Shopping (diverse questions, fitting, price, color/size — never repetitive!)
+    if (cat === 1) {
+      if (clsInfo.cls && v % 3 === 0) {
+        return {
+          thai: th + clsInfo.cls + "นี้ราคาเท่าไหร่ครับ",
+          cn: "这" + clsInfo.cnCls + cn + "多少钱？",
+          tokens: [
+            { t: th, p: ph, m: cn },
+            { t: clsInfo.cls + "นี้", p: clsInfo.ph + " níi", m: "这" + clsInfo.cnCls },
+            { t: "ราคาเท่าไหร่", p: "拉 咖 涛 奶", m: "多少钱" },
+            { t: "ครับ", p: "khráp", m: "礼貌尾音" }
+          ]
+        };
+      }
+      if (v % 3 === 1) {
+        return {
+          thai: "ที่ร้านมี" + th + "แบบอื่นไหมครับ",
+          cn: "店里有其他款式的「" + cn + "」吗？",
+          tokens: [
+            { t: "ที่ร้าน", p: "thîi ráan", m: "在店里" },
+            { t: "มี", p: "眯", m: "有" },
+            { t: th, p: ph, m: cn },
+            { t: "แบบอื่นไหม", p: "bàaep ùen mǎi", m: "其他款式吗" }
+          ]
+        };
+      }
       return {
-        thai: "อันนี้คือ" + th + "ครับ",
-        cn: "这个是" + cn + "。",
+        thai: "วันนี้ไปเดินห้างดู" + th + "กันไหม",
+        cn: "今天一起去商场看看「" + cn + "」吗？",
         tokens: [
-          {t: "อันนี้", p: "安 尼", m: "这个"},
-          {t: "คือ", p: "柯", m: "是"},
-          {t: th, p: ph, m: cn},
-          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
-        ]
-      };
-    } else if (w.catId === 3) {
-      return {
-        thai: "เอา" + th + "หนึ่งที่ครับ",
-        cn: "要一份" + cn + "。",
-        tokens: [
-          {t: "เอา", p: "奥", m: "要"},
-          {t: th, p: ph, m: cn},
-          {t: "หนึ่งที่", p: "nùeng thîi", m: "一份"},
-          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
-        ]
-      };
-    } else if (w.catId === 4) {
-      return {
-        thai: "ตอนนี้กำลัง" + th + "ครับ",
-        cn: "现在正在" + cn + "。",
-        tokens: [
-          {t: "ตอนนี้", p: "东 尼", m: "现在"},
-          {t: "กำลัง", p: "肛 m -lang", m: "正在"},
-          {t: th, p: ph, m: cn},
-          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
-        ]
-      };
-    } else if (w.catId === 6) {
-      return {
-        thai: "คนนี้คือ" + th + "ของผมครับ",
-        cn: "这位是我的" + cn + "。",
-        tokens: [
-          {t: "คนนี้", "p": "坤 尼", "m": "这位"},
-          {t: "คือ", p: "柯", m: "是"},
-          {t: th, p: ph, m: cn},
-          {t: "ของผม", p: "孔 po", m: "我的"},
-          {t: "ครับ", p: "khráp", m: "礼貌尾音"}
+          { t: "วันนี้", p: "万尼", m: "今天" },
+          { t: "ไปเดินห้าง", p: "拜 doen 内 hàng", m: "去逛商场" },
+          { t: "ดู", p: "嘟", m: "看" },
+          { t: th, p: ph, m: cn },
+          { t: "กันไหม", p: "gan mǎi", m: "一起吗" }
         ]
       };
     }
-    return {
-      thai: "คำว่า " + th + " พูดบ่อยมากครับ",
-      cn: "“" + cn + "”这个词在泰国很常说。",
-      tokens: [
-        {t: "คำว่า", p: "kham wâa", m: "词语"},
-        {t: th, p: ph, m: cn},
-        {t: "พูดบ่อย", p: "phûut bòi", m: "常说"},
-        {t: "มากครับ", p: "mâak khráp", m: "非常"}
-      ]
-    };
+
+    // Category 3: Food & Cooking (NO repetitive "หนึ่งที่"! Natural Bangkok dining & tasting expressions)
+    if (cat === 3) {
+      var foodTemplates = [
+        {
+          thai: "ร้านนี้ทำ" + th + "อร่อยมากเลย",
+          cn: "这家店做的「" + cn + "」非常好吃。",
+          tokens: [
+            { t: "ร้านนี้", p: "ráan níi", m: "这家店" },
+            { t: "ทำ", p: "tham", m: "做" },
+            { t: th, p: ph, m: cn },
+            { t: "อร่อยมาก", p: "à-ròi mâak", m: "非常好吃" }
+          ]
+        },
+        {
+          thai: "มื้อเย็นนี้อยากกิน" + th + "จัง",
+          cn: "今晚好想吃「" + cn + "」呀。",
+          tokens: [
+            { t: "มื้อเย็นนี้", p: "múer 烟尼", m: "今晚这顿" },
+            { t: "อยากกิน", p: "yǎng gin", m: "想吃" },
+            { t: th, p: ph, m: cn },
+            { t: "จัง", p: "jang", m: "真/好…呀" }
+          ]
+        },
+        {
+          thai: "ขอโทษครับ ที่นี่มี" + th + "ไหมครับ",
+          cn: "不好意思，请问这里有「" + cn + "」吗？",
+          tokens: [
+            { t: "ขอโทษครับ", p: "khǒo-thôot khráp", m: "不好意思" },
+            { t: "ที่นี่", p: "ti 腻", m: "这里" },
+            { t: "มี", p: "眯", m: "有" },
+            { t: th, p: ph, m: cn },
+            { t: "ไหมครับ", p: "mai khráp", m: "吗" }
+          ]
+        },
+        {
+          thai: "ถ้าสั่ง" + th + "ต้องรอนานไหมครับ",
+          cn: "如果点「" + cn + "」要等很久吗？",
+          tokens: [
+            { t: "ถ้า", p: "tà", m: "如果" },
+            { t: "สั่ง", p: "sàng", m: "点餐" },
+            { t: th, p: ph, m: cn },
+            { t: "ต้องรอนานไหม", p: "tông lo -nan 嗯 mai", m: "要等很久吗" }
+          ]
+        }
+      ];
+      return foodTemplates[v % foodTemplates.length];
+    }
+
+    // Category 4: Travel & Movement
+    if (cat === 4) {
+      var travelTemplates = [
+        {
+          thai: "พรุ่งนี้เช้าเราจะ" + th + "ด้วยกันไหม",
+          cn: "明天早上我们一起「" + cn + "」吗？",
+          tokens: [
+            { t: "พรุ่งนี้เช้า", p: "phrûng-níi cháo", m: "明天早上" },
+            { t: "เรา", p: "rāo", m: "我们" },
+            { t: "จะ", p: "za", m: "将要" },
+            { t: th, p: ph, m: cn },
+            { t: "ด้วยกันไหม", p: "瑞杆 mai", m: "一起吗" }
+          ]
+        },
+        {
+          thai: "จากที่นี่" + th + "ใช้เวลากี่นาทีครับ",
+          cn: "从这里「" + cn + "」要花几分钟？",
+          tokens: [
+            { t: "จากที่นี่", p: "咋 ti 腻", m: "从这里" },
+            { t: th, p: ph, m: cn },
+            { t: "ใช้เวลา", p: "柴 wee-laa", m: "花时间" },
+            { t: "กี่นาที", p: "gī 呐 替", m: "几分钟" }
+          ]
+        }
+      ];
+      return travelTemplates[v % travelTemplates.length];
+    }
+
+    // General Everyday Bangkok Templates (6 rotating natural patterns)
+    var generalTemplates = [
+      {
+        thai: "วันนี้คุณ" + th + "หรือยังครับ",
+        cn: "今天你「" + cn + "」了吗？",
+        tokens: [
+          { t: "วันนี้", p: "万尼", m: "今天" },
+          { t: "คุณ", p: "坤", m: "你" },
+          { t: th, p: ph, m: cn },
+          { t: "หรือยัง", p: "rǔe yang", m: "了吗/还没" }
+        ]
+      },
+      {
+        thai: "ช่วงนี้ผม" + th + "บ่อยมากเลย",
+        cn: "最近我经常「" + cn + "」。",
+        tokens: [
+          { t: "ช่วงนี้", p: "创尼", m: "最近" },
+          { t: "ผม", p: "po", m: "我" },
+          { t: th, p: ph, m: cn },
+          { t: "บ่อยมาก", p: "bòi mâak", m: "非常频繁" }
+        ]
+      },
+      {
+        thai: "ถ้ามีเวลาว่าง อย่าลืม" + th + "นะ",
+        cn: "如果有空的话，别忘了「" + cn + "」哦。",
+        tokens: [
+          { t: "ถ้ามีเวลาว่าง", p: "tà 眯 wee-laa 旺", m: "如果有空" },
+          { t: "อย่าลืม", p: "yàa le 木", m: "别忘了" },
+          { t: th, p: ph, m: cn },
+          { t: "นะ", p: "ná", m: "语气词哦" }
+        ]
+      },
+      {
+        thai: "สำหรับผม " + th + "สำคัญเหมือนกันนะ",
+        cn: "对我来说，「" + cn + "」也挺重要的。",
+        tokens: [
+          { t: "สำหรับผม", p: "sǎm-ràp po", m: "对我来说" },
+          { t: th, p: ph, m: cn },
+          { t: "สำคัญ", p: "sǎm-khan", m: "重要" },
+          { t: "เหมือนกันนะ", p: "mǔean-gan ná", m: "也一样呢" }
+        ]
+      },
+      {
+        thai: "ช่วยอธิบายคำว่า " + th + " หน่อยได้ไหม",
+        cn: "能帮忙解释一下「" + cn + "」怎么用吗？",
+        tokens: [
+          { t: "ช่วย", p: "chûai", m: "帮忙" },
+          { t: "อธิบาย", p: "à-thí-baai", m: "解释" },
+          { t: th, p: ph, m: cn },
+          { t: "หน่อยได้ไหม", p: "nuoyi dai mai", m: "一下可以吗" }
+        ]
+      },
+      {
+        thai: "อยู่ที่กรุงเทพฯ ต้องใช้คำว่า " + th + " บ่อยๆ",
+        cn: "在曼谷生活经常会用到「" + cn + "」。",
+        tokens: [
+          { t: "อยู่ที่กรุงเทพฯ", p: "yùu 替 哥龙-特", m: "在曼谷" },
+          { t: "ต้องใช้", p: "tông 柴", m: "需要用" },
+          { t: th, p: ph, m: cn },
+          { t: "บ่อยๆ", p: "bòi-bòi", m: "经常" }
+        ]
+      }
+    ];
+    return generalTemplates[v % generalTemplates.length];
+  }
+
+  function getWordExample(w) {
+    var vOffset = state.exampleVariantMap[w.id] || 0;
+    if (vOffset === 0) {
+      if (state.customExamples[w.id]) return state.customExamples[w.id];
+      if (BUILTIN_EXAMPLES[w.id]) return BUILTIN_EXAMPLES[w.id];
+    }
+    return buildVariedFallbackSentence(w, vOffset);
   }
 
   function escHtml(s) {
@@ -853,7 +1349,7 @@
     el.textContent = msg;
     el.className = "toast show";
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.className = "toast"; }, 2400);
+    toastTimer = setTimeout(function () { el.className = "toast"; }, 2600);
   }
 
   // --- Audio Engine (System Speech + Online Thai TTS + Sequential Dialogue Player) ---
@@ -978,11 +1474,11 @@
     stepLine(0);
   }
 
-  // --- Network / Gemini AI / GitHub Gist Sync ---
+  // --- Network / Robust Gemini AI / Dual-Mode Translation Engine ---
   function xhrJson(method, url, headers, bodyObj, timeoutMs, cb) {
     var xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
-    xhr.timeout = timeoutMs || 14000;
+    xhr.timeout = timeoutMs || 15000;
     if (headers) {
       for (var k in headers) {
         if (headers.hasOwnProperty(k)) xhr.setRequestHeader(k, headers[k]);
@@ -991,160 +1487,329 @@
     xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
         if (xhr.status >= 200 && xhr.status < 300) {
-          try { cb(null, JSON.parse(xhr.responseText)); }
-          catch (e) { cb(new Error("解析失败")); }
+          try {
+            cb(null, JSON.parse(xhr.responseText));
+          } catch (e) {
+            cb({ status: xhr.status, message: "返回数据解析失败" });
+          }
         } else {
-          cb(new Error("HTTP " + xhr.status));
+          var detail = "";
+          try {
+            var errObj = JSON.parse(xhr.responseText);
+            if (errObj && errObj.error && errObj.error.message) detail = errObj.error.message;
+          } catch (e2) {}
+          cb({ status: xhr.status, message: detail || ("HTTP " + xhr.status) });
         }
       }
     };
-    xhr.ontimeout = function () { cb(new Error("超时")); };
-    xhr.onerror = function () { cb(new Error("网络错误")); };
+    xhr.ontimeout = function () { cb({ status: 0, message: "请求超时（15秒），请检查网络或代理" }); };
+    xhr.onerror = function () { cb({ status: 0, message: "网络连接失败，无法访问接口" }); };
     xhr.send(bodyObj ? JSON.stringify(bodyObj) : null);
   }
 
+  function formatGeminiError(err) {
+    if (!err) return "未知错误";
+    var st = err.status || 0;
+    var msg = String(err.message || "");
+    if (st === 400 && /api[_ ]?key/i.test(msg)) return "Gemini API Key 无效（400），请检查是否复制完整或有多余空格";
+    if (st === 403) return "API Key 权限不足或当前网络地区受限（403）";
+    if (st === 429) return "请求过于频繁或免费额度暂满（429），请稍等几秒重试";
+    if (st === 404) return "AI 模型版本暂不可用（404）";
+    if (st === 0) return msg || "网络连接失败或超时";
+    return "AI 接口异常 (" + st + ")：" + msg.slice(0, 60);
+  }
+
   function callGeminiPrompt(promptText, cb) {
-    if (!state.geminiKey) return cb(new Error("未配置 Gemini Key"));
-    function tryModel(model, fallbackModel) {
-      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(state.geminiKey);
+    var key = (state.geminiKey || "").trim();
+    if (!key) return cb({ status: 401, message: "未填写 Gemini API Key" });
+
+    var attempts = [
+      { model: "gemini-2.5-flash", jsonMode: true, noThink: true },
+      { model: "gemini-2.5-flash", jsonMode: true, noThink: false },
+      { model: "gemini-2.0-flash", jsonMode: true, noThink: false },
+      { model: "gemini-flash-latest", jsonMode: false, noThink: false }
+    ];
+
+    function runAttempt(idx) {
+      if (idx >= attempts.length) return;
+      var cfg = attempts[idx];
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + cfg.model + ":generateContent?key=" + encodeURIComponent(key);
+      var genCfg = { temperature: 0.25 };
+      if (cfg.jsonMode) genCfg.responseMimeType = "application/json";
+      if (cfg.noThink) genCfg.thinkingConfig = { thinkingBudget: 0 };
+
       var body = {
         contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { temperature: 0.25 }
+        generationConfig: genCfg
       };
+
       xhrJson("POST", url, { "Content-Type": "application/json" }, body, 15000, function (err, res) {
         if (err) {
-          if (fallbackModel) return tryModel(fallbackModel, null);
+          // If invalid key (400 with API key message) or 403, don't waste retries
+          if ((err.status === 400 && /api[_ ]?key/i.test(err.message || "")) || err.status === 403) {
+            return cb(err);
+          }
+          if (idx + 1 < attempts.length) return runAttempt(idx + 1);
           return cb(err);
         }
         try {
-          var txt = res.candidates[0].content.parts[0].text || "";
+          var cand = res.candidates && res.candidates[0];
+          var parts = cand && cand.content && cand.content.parts;
+          var txt = "";
+          if (parts) {
+            for (var p = 0; p < parts.length; p++) {
+              if (parts[p].text) txt += parts[p].text;
+            }
+          }
           txt = txt.replace(new RegExp("\\x60\\x60\\x60json", "gi"), "").replace(new RegExp("\\x60\\x60\\x60", "g"), "").trim();
           var s = txt.indexOf("{");
           var e = txt.lastIndexOf("}");
           if (s !== -1 && e !== -1) txt = txt.slice(s, e + 1);
-          cb(null, JSON.parse(txt));
-        } catch (e) {
-          cb(new Error("格式解析异常"));
+          var parsed = JSON.parse(txt);
+          cb(null, parsed);
+        } catch (parseErr) {
+          if (idx + 1 < attempts.length) return runAttempt(idx + 1);
+          cb({ status: 200, message: "AI 返回内容格式解析异常" });
         }
       });
     }
-    tryModel("gemini-2.5-flash", "gemini-2.0-flash");
+
+    runAttempt(0);
   }
+
+  function cleanPhoneticOutput(rawPh, thaiText) {
+    var ph = String(rawPh || "").trim();
+    // Strip ugly slashes or raw IPA symbols if any slipped through
+    ph = ph.replace(/^\/+|\/+$/g, "").replace(/[ˈˌːʰ]/g, "").trim();
+    if (!ph || ph.length < 1) {
+      ph = transliterateThaiToReadable(thaiText);
+    }
+    return ph;
+  }
+
+  var _transReqSeq = 0;
 
   function runAiTranslateWord() {
     var cnEl = document.getElementById("addCn");
     var msgEl = document.getElementById("aiTransMsg");
     var btnEl = document.getElementById("aiTransBtn");
-    var cnText = (cnEl.value || "").trim();
+    var cnText = normText(cnEl.value || "").trim();
     if (!cnText) { showToast("请先输入中文词条"); cnEl.focus(); return; }
 
+    var reqId = ++_transReqSeq;
     btnEl.disabled = true;
     btnEl.textContent = "翻译中...";
-    msgEl.textContent = "正在生成地道泰语、谐音与造句...";
+    msgEl.style.color = "var(--amber)";
 
-    function finish(thai, phonetic, tip, exampleObj, srcName) {
+    var hasKey = !!(state.geminiKey && state.geminiKey.trim());
+    msgEl.textContent = hasKey
+      ? "正在调用 Gemini AI 高级翻译（生成地道口语、中文谐音与例句）..."
+      : "正在调用内置免费翻译引擎（自动生成泰文与读音注音）...";
+
+    function finish(thai, phonetic, tip, exampleObj, srcLabel, warnPrefix) {
+      if (reqId !== _transReqSeq) return;
       btnEl.disabled = false;
       btnEl.textContent = "✨ AI翻译";
-      document.getElementById("addThai").value = thai;
-      if (phonetic) document.getElementById("addPhonetic").value = phonetic;
-      if (tip && !document.getElementById("addTip").value) document.getElementById("addTip").value = tip;
+      var cleanThai = normText(thai || "").trim();
+      var finalPh = cleanPhoneticOutput(phonetic, cleanThai);
+      document.getElementById("addThai").value = cleanThai;
+      document.getElementById("addPhonetic").value = finalPh;
+      if (tip && !document.getElementById("addTip").value) {
+        document.getElementById("addTip").value = tip;
+      }
       window._pendingNewExample = exampleObj || null;
-      msgEl.textContent = "翻译完成（" + srcName + "），已自动试听";
-      speakThai(thai);
+      msgEl.style.color = warnPrefix ? "var(--amber)" : "var(--sage)";
+      msgEl.textContent = (warnPrefix ? (warnPrefix + " → ") : "") + "✓ " + srcLabel + "完成，已自动试听";
+      speakThai(cleanThai);
     }
 
-    if (state.geminiKey) {
-      var prompt = "将中文「" + cnText + "」翻译为泰国曼谷日常地道口语泰文，并造一个实用短句。严格返回纯 JSON 对象：" +
-        '{"thai":"标准泰文","phonetic":"适合中国人的易读谐音","tip":"不超过18字口语提示","exThai":"泰文例句","exCn":"例句中文","tokens":[{"t":"泰文词","p":"谐音","m":"词义"}]}';
+    function failAll(reason) {
+      if (reqId !== _transReqSeq) return;
+      btnEl.disabled = false;
+      btnEl.textContent = "✨ AI翻译";
+      msgEl.style.color = "var(--red)";
+      msgEl.textContent = "✕ 翻译失败：" + reason + "（可检查网络或手动填写泰文）";
+      showToast("翻译失败：" + reason);
+    }
+
+    if (hasKey) {
+      var prompt = "你是泰语口语老师。请将中文「" + cnText + "」翻译为泰国曼谷日常最地道、自然的生活口语泰文，并造一个实用短句。" +
+        "严格返回纯 JSON 对象，字段如下：" +
+        "{\"thai\":\"标准泰文（含准确声调符号）\"," +
+        "\"phonetic\":\"必填！贴合中国学习者习惯的中文谐音与拼音混合注音（例如：chék-bin 切克宾、mâi phèt 卖佩），严禁留空，严禁使用国际音标符号\"," +
+        "\"tip\":\"不超过18字的实用场景提示\"," +
+        "\"exThai\":\"一条自然的曼谷日常泰文例句（禁止套用“一个/一份/หนึ่งที่”等单调量词模板）\"," +
+        "\"exCn\":\"例句的自然中文翻译\"," +
+        "\"tokens\":[{\"t\":\"泰文词块\",\"p\":\"该词块谐音\",\"m\":\"词块中文义\"}]}";
+
       callGeminiPrompt(prompt, function (err, obj) {
+        if (reqId !== _transReqSeq) return;
         if (!err && obj && obj.thai) {
           var exObj = null;
           if (obj.exThai && obj.exCn) {
+            var rawTks = Object.prototype.toString.call(obj.tokens) === "[object Array]" ? obj.tokens : [];
+            var cleanTks = [];
+            for (var i = 0; i < rawTks.length; i++) {
+              if (rawTks[i] && rawTks[i].t) {
+                cleanTks.push({
+                  t: String(rawTks[i].t).trim(),
+                  p: cleanPhoneticOutput(rawTks[i].p, rawTks[i].t),
+                  m: String(rawTks[i].m || "").trim()
+                });
+              }
+            }
+            if (cleanTks.length === 0) {
+              cleanTks.push({ t: String(obj.exThai).trim(), p: cleanPhoneticOutput(obj.phonetic, obj.exThai), m: String(obj.exCn).trim() });
+            }
             exObj = {
-              thai: String(obj.exThai).trim(),
+              thai: normText(String(obj.exThai).trim()),
               cn: String(obj.exCn).trim(),
-              tokens: Object.prototype.toString.call(obj.tokens) === "[object Array]" ? obj.tokens : [{t: obj.exThai, p: obj.phonetic || "", m: obj.exCn}]
+              tokens: cleanTks
             };
           }
-          finish(String(obj.thai).trim(), String(obj.phonetic || "").trim(), String(obj.tip || "").trim(), exObj, "Gemini AI");
+          finish(obj.thai, obj.phonetic, String(obj.tip || "").trim(), exObj, "Gemini AI 高级翻译", "");
         } else {
-          freeTranslateFallback(cnText, finish, btnEl, msgEl);
+          var errHint = formatGeminiError(err);
+          freeTranslateChain(cnText, function (freeErr, res) {
+            if (!freeErr && res) {
+              finish(res.thai, res.phonetic, res.tip, null, "内置免费兜底翻译", errHint);
+            } else {
+              failAll(errHint);
+            }
+          });
         }
       });
     } else {
-      freeTranslateFallback(cnText, finish, btnEl, msgEl);
+      freeTranslateChain(cnText, function (freeErr, res) {
+        if (!freeErr && res) {
+          finish(res.thai, res.phonetic, res.tip, null, "内置免费翻译", "");
+        } else {
+          failAll(freeErr ? freeErr.message : "内置免费翻译接口无响应");
+        }
+      });
     }
   }
 
-  function freeTranslateFallback(cnText, finish, btnEl, msgEl) {
-    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=th&dt=t&dt=rm&q=" + encodeURIComponent(cnText);
-    xhrJson("GET", url, null, null, 10000, function (err, data) {
+  function freeTranslateChain(cnText, cb) {
+    // Engine 1: Google Free Translate (UTF-8 encoded)
+    var gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-CN&tl=th&dt=t&dt=rm&ie=UTF-8&oe=UTF-8&q=" + encodeURIComponent(cnText);
+    xhrJson("GET", gUrl, null, null, 9000, function (err, data) {
       if (!err && data && data[0]) {
         var th = [], rm = [];
         for (var i = 0; i < data[0].length; i++) {
           if (data[0][i] && data[0][i][0]) th.push(data[0][i][0]);
           if (data[0][i] && data[0][i][2]) rm.push(data[0][i][2]);
         }
-        var thaiStr = th.join("").trim();
-        if (thaiStr) {
-          finish(thaiStr, rm.join(" ").trim(), "填 Gemini Key 可升级地道谐音与定制例句", null, "免费即时翻译");
+        var thaiStr = normText(th.join("").trim());
+        if (thaiStr && /[\u0E00-\u0E7F]/.test(thaiStr)) {
+          var readablePh = transliterateThaiToReadable(thaiStr);
+          var rawRom = rm.join(" ").trim();
+          var combinedPh = readablePh || rawRom;
+          cb(null, {
+            thai: thaiStr,
+            phonetic: combinedPh,
+            tip: "内置免费翻译（填入免费 Gemini Key 可升级中文谐音与定制例句）"
+          });
           return;
         }
       }
-      btnEl.disabled = false;
-      btnEl.textContent = "✨ AI翻译";
-      msgEl.textContent = "翻译失败，请检查网络或手动输入泰文";
+
+      // Engine 2: MyMemory Free API fallback
+      var mUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(cnText) + "&langpair=zh-CN|th";
+      xhrJson("GET", mUrl, null, null, 9000, function (err2, data2) {
+        if (!err2 && data2 && data2.responseData && data2.responseData.translatedText) {
+          var thaiStr2 = normText(String(data2.responseData.translatedText).trim());
+          if (thaiStr2 && /[\u0E00-\u0E7F]/.test(thaiStr2)) {
+            cb(null, {
+              thai: thaiStr2,
+              phonetic: transliterateThaiToReadable(thaiStr2),
+              tip: "内置备用免费翻译（填入 Gemini Key 可升级中文谐音）"
+            });
+            return;
+          }
+        }
+        cb({ status: 0, message: "免费翻译接口连接超时，请检查网络" });
+      });
     });
   }
 
   function generateAiExampleForWord(w) {
-    if (!state.geminiKey) {
-      showToast("请先在「我的」页面填入免费 Gemini API Key");
+    // If no Gemini Key, rotate through built-in varied sentence templates immediately!
+    if (!state.geminiKey || !state.geminiKey.trim()) {
+      var curVar = state.exampleVariantMap[w.id] || 0;
+      state.exampleVariantMap[w.id] = curVar + 1;
+      state.selectedTokenIdx = -1;
+      renderWordsContentOnly();
+      var nextSent = getWordExample(w);
+      speakThai(nextSent.thai);
+      showToast("已切换新句式（填 Gemini Key 可解锁 AI 无限造句）");
       return;
     }
+
     if (state.aiExampleLoading) return;
     state.aiExampleLoading = true;
-    renderMain();
+    renderWordsContentOnly();
 
-    var prompt = "为泰语词「" + w.thai + "」（中文：" + w.cn + "）造一个泰国曼谷日常口语高频短句，并逐词拆分。严格只返回纯 JSON：" +
-      '{"thai":"完整泰文例句","cn":"中文翻译","tokens":[{"t":"泰文词块","p":"中国学习者易读谐音","m":"词块中文义"}]}';
+    var prevSent = getWordExample(w);
+    var prevThai = prevSent ? prevSent.thai : "";
+
+    var prompt = "请用泰语词汇「" + w.thai + "」（中文：" + w.cn + "）造一个泰国曼谷日常口语高频短句，并逐词拆解。" +
+      (prevThai ? ("【重要】上一句已经是：「" + prevThai + "」，这次必须换用完全不同的生活场景、不同的句型结构（如疑问句、感叹句、对话回应、时间地点描述）和不同的开头词，严禁雷同！") : "") +
+      "【量词严格要求】禁止千篇一律使用“หนึ่งที่ / หนึ่งอัน / หนึ่งชาม / 一个 / 一份”！泰语口语不强调数量时请省略数词和量词；若语境确实需要量词，必须匹配该名词最地道的泰语专属量词（如衣服/裤子用 ตัว、鞋子用 คู่、帽子/包/盘用 ใบ、饮料用 แก้ว、手机/电脑用 เครื่อง）。" +
+      "严格只返回纯 JSON 对象：{\"thai\":\"完整泰文例句\",\"cn\":\"自然中文翻译\",\"tokens\":[{\"t\":\"泰文词块\",\"p\":\"贴合中国人的易读谐音\",\"m\":\"词块中文义\"}]}";
 
     callGeminiPrompt(prompt, function (err, obj) {
       state.aiExampleLoading = false;
       if (err || !obj || !obj.thai) {
-        renderMain();
-        showToast("AI 生成例句失败，请检查网络或 Key");
+        renderWordsContentOnly();
+        showToast("AI 造句失败：" + formatGeminiError(err));
         return;
       }
+      var rawTks = Object.prototype.toString.call(obj.tokens) === "[object Array]" ? obj.tokens : [];
+      var cleanTks = [];
+      for (var i = 0; i < rawTks.length; i++) {
+        if (rawTks[i] && rawTks[i].t) {
+          cleanTks.push({
+            t: normText(String(rawTks[i].t).trim()),
+            p: cleanPhoneticOutput(rawTks[i].p, rawTks[i].t),
+            m: String(rawTks[i].m || "").trim()
+          });
+        }
+      }
+      if (cleanTks.length === 0) {
+        cleanTks.push({ t: normText(String(obj.thai).trim()), p: cleanPhoneticOutput("", obj.thai), m: String(obj.cn || "").trim() });
+      }
       state.customExamples[w.id] = {
-        thai: String(obj.thai).trim(),
+        thai: normText(String(obj.thai).trim()),
         cn: String(obj.cn || "").trim(),
-        tokens: Object.prototype.toString.call(obj.tokens) === "[object Array]" ? obj.tokens : [{t: obj.thai, p: "", m: obj.cn || ""}]
+        tokens: cleanTks
       };
+      delete state.exampleVariantMap[w.id];
+      state.selectedTokenIdx = -1;
       saveState(true);
-      renderMain();
+      renderWordsContentOnly();
       speakThai(state.customExamples[w.id].thai);
-      showToast("✨ 已生成地道曼谷口语例句");
+      showToast("✨ 已生成全新地道曼谷口语例句");
     });
   }
 
   function runGenerateAiDialogue() {
     var topic = (document.getElementById("dlgTopicInput").value || "").trim();
     if (!topic) { showToast("请输入场景主题"); return; }
-    if (!state.geminiKey) { showToast("请先在「我的」页面填写 Gemini API Key"); return; }
+    if (!state.geminiKey || !state.geminiKey.trim()) { showToast("请先在「我的」页面填写 Gemini API Key"); return; }
 
     var btn = document.getElementById("genDlgBtn");
     btn.disabled = true;
     btn.textContent = "AI 正在编写曼谷实战对话...";
 
-    var prompt = "围绕场景「" + topic + "」编写一段 5 句的泰国曼谷地道口语对话（说话人只有“你”和对方角色）。严格返回纯 JSON：" +
+    var prompt = "围绕场景「" + topic + "」编写一段 5 句的泰国曼谷地道口语对话（说话人只有“你”和对方角色）。避免重复使用单调量词。严格返回纯 JSON：" +
       '{"title":"4-6字场景标题","sub":"一句话场景说明","lines":[{"role":"对方角色名或你","isMe":true或false,"thai":"泰文","ph":"易读中文/拼音谐音","cn":"中文翻译"}]}';
 
     callGeminiPrompt(prompt, function (err, obj) {
       btn.disabled = false;
       btn.textContent = "立即生成场景对话";
       if (err || !obj || !obj.lines) {
-        showToast("生成失败，请检查网络或 Gemini Key");
+        showToast("生成失败：" + formatGeminiError(err));
         return;
       }
       var newDlg = {
@@ -1256,7 +1921,7 @@
         if (res && res.id) state.gistId = res.id;
         saveState(false);
         setSyncPill("synced", "已同步");
-        renderMain();
+        if (state.tab !== "words") renderMain();
         if (notify) showToast("云端已双向同步");
       });
     }
@@ -1306,7 +1971,6 @@
         m: drill.blocks[i].m
       });
     }
-    // Shuffle until different from original order
     for (var j = pool.length - 1; j > 0; j--) {
       var r = Math.floor(Math.random() * (j + 1));
       var tmp = pool[j]; pool[j] = pool[r]; pool[r] = tmp;
@@ -1344,7 +2008,6 @@
     var goalPct = Math.min(100, Math.round((state.todayCount / state.dailyGoal) * 100));
 
     var html = '';
-    // Daily Progress Card (IMG_4668 style)
     html += '<div class="card">';
     html += '<div class="goal-header"><div>';
     html += '<div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px;">今日学习进度</div>';
@@ -1358,7 +2021,6 @@
     html += '<button type="button" class="btn btn-sage" data-action="start-listen-quiz">🎧 听音辨义练习</button>';
     html += '</div></div>';
 
-    // Three Status Tiles
     html += '<div class="stat-trio">';
     html += '<button type="button" class="stat-tile" data-action="jump-filter" data-status="mastered">';
     html += '<div class="stat-val" style="color:var(--sage);">' + mCnt + '</div><div class="stat-name">已掌握</div></button>';
@@ -1368,14 +2030,12 @@
     html += '<div class="stat-val" style="color:var(--text);">' + uCnt + '</div><div class="stat-name">未学习</div></button>';
     html += '</div>';
 
-    // Quick Sentence Builder Banner
     html += '<div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">';
     html += '<div><div style="font-size:14.5px;font-weight:800;">🧩 泰语造句组句训练</div>';
     html += '<div style="font-size:12px;color:var(--sub);">把你的高频词拼成地道曼谷短句，逐词听发音</div></div>';
     html += '<button type="button" class="btn btn-terra btn-sm" data-action="start-build">去造句 →</button>';
     html += '</div>';
 
-    // Scene Progress List
     html += '<div class="card">';
     html += '<div class="section-title"><span>场景进度（共 ' + all.length + ' 词）</span>';
     html += '<button type="button" class="btn btn-soft btn-sm" data-action="open-add">+ 添加新词</button></div>';
@@ -1401,12 +2061,42 @@
     return html;
   }
 
-  function renderWordsTab() {
+  // Persistent Search Bar Shell + Dynamic Results Container (Prevents iPad IME composition interruption)
+  function renderWordsTabShell() {
+    var html = '';
+    html += '<div class="search-wrap">';
+    html += '<input type="text" inputmode="search" class="search-box" id="wordSearchInput" ';
+    html += 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" ';
+    html += 'placeholder="🔍 精准搜泰语、中文或谐音..." value="' + escHtml(state.search) + '">';
+    html += '<button type="button" class="search-clear' + (state.search ? ' visible' : '') + '" id="wordSearchClear" data-action="clear-search" aria-label="清空">✕</button>';
+    html += '</div>';
+    html += '<div id="wordsDynamicArea"></div>';
+    return html;
+  }
+
+  function renderWordsContentOnly() {
+    var area = document.getElementById("wordsDynamicArea");
+    if (!area) {
+      renderMain();
+      return;
+    }
+
+    var clearBtn = document.getElementById("wordSearchClear");
+    if (clearBtn) {
+      clearBtn.className = "search-clear" + (state.search ? " visible" : "");
+    }
+
     var items = getFilteredVocab();
     var all = getAllVocab();
+    var q = normText(state.search || "").trim();
     var html = '';
 
-    html += '<input type="search" class="search-box" id="wordSearchInput" placeholder="🔍 搜索泰语、中文或你的谐音笔记..." value="' + escHtml(state.search) + '">';
+    if (q) {
+      html += '<div class="search-hint-bar">';
+      html += '<span>🎯 精准匹配「' + escHtml(q) + '」：共 ' + items.length + ' 条（按相关度排序）</span>';
+      html += '<button type="button" style="text-decoration:underline;font-weight:800;" data-action="clear-search">清空</button>';
+      html += '</div>';
+    }
 
     // Category Pills
     html += '<div class="pill-scroll">';
@@ -1440,8 +2130,11 @@
     html += '</div></div>';
 
     if (items.length === 0) {
-      html += '<div class="card" style="text-align:center;color:var(--sub);padding:34px 16px;">当前筛选下暂无词条，可切换分类或点击右上角添加新词。</div>';
-      return html;
+      html += '<div class="card" style="text-align:center;color:var(--sub);padding:34px 16px;">';
+      html += q ? ('没有找到与「' + escHtml(q) + '」精准匹配的词条，可点击清空搜索或添加新词。') : '当前筛选下暂无词条，可切换分类或点击右上角添加新词。';
+      html += '</div>';
+      area.innerHTML = html;
+      return;
     }
 
     if (state.wordView === "card") {
@@ -1459,13 +2152,17 @@
 
       html += '<div class="study-card">';
       html += '<div class="study-card-top">';
+      html += '<div style="display:flex;align-items:center;gap:6px;">';
       html += '<span class="cat-chip">' + catObj.icon + ' ' + escHtml(catObj.short) + '</span>';
+      if (q && w._matchScore >= 860) {
+        html += '<span class="match-badge">精准命中</span>';
+      }
+      html += '</div>';
       html += '<div style="display:flex;align-items:center;gap:6px;">';
       html += '<span class="status-badge' + (isM ? ' mastered' : (isF ? ' fuzzy' : '')) + '">' + (isM ? '已掌握' : (isF ? '模糊待复习' : '未学')) + '</span>';
       html += '<button type="button" style="font-size:18px;padding:2px 4px;" data-action="toggle-fuzzy" data-id="' + w.id + '">' + (isF ? '❤️' : '🤍') + '</button>';
       html += '</div></div>';
 
-      // Sage Green Hero Box (IMG_4664)
       html += '<div class="thai-hero-box" data-action="speak" data-thai="' + escHtml(w.thai) + '">';
       html += '<div class="thai-hero-text"><span>' + escHtml(w.thai) + '</span><span style="font-size:22px;">🔊</span></div>';
       html += '</div>';
@@ -1478,13 +2175,13 @@
         html += '<div class="hero-tip">💡 ' + escHtml(w.tip) + '</div>';
       }
 
-      // Interactive Example Sentence Breakdown Box (IMG_4664)
+      // Interactive Example Sentence Breakdown Box
       html += '<div class="example-box">';
       html += '<div class="example-head">';
       html += '<span>例句造句 · 点击单词听发音</span>';
       html += '<div style="display:flex;gap:6px;">';
       html += '<button type="button" class="chip-toggle' + (state.showTokenCn ? ' on' : '') + '" style="padding:3px 9px;font-size:11.5px;" data-action="toggle-token-cn">' + (state.showTokenCn ? '隐藏词义' : '逐词释义') + '</button>';
-      html += '<button type="button" class="chip-toggle" style="padding:3px 9px;font-size:11.5px;color:var(--terra);" data-action="ai-gen-example" data-id="' + w.id + '">' + (state.aiExampleLoading ? '生成中...' : '✨ AI新例句') + '</button>';
+      html += '<button type="button" class="chip-toggle" style="padding:3px 9px;font-size:11.5px;color:var(--terra);" data-action="ai-gen-example" data-id="' + w.id + '">' + (state.aiExampleLoading ? '造句中...' : (state.geminiKey ? '✨ AI换一句' : '↻ 换一句')) + '</button>';
       html += '</div></div>';
 
       html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">';
@@ -1537,7 +2234,9 @@
         html += '<div class="mini-card">';
         html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">';
         html += '<div style="cursor:pointer;flex:1;" data-action="open-word-card" data-idx="' + i + '">';
-        html += '<div style="font-size:16px;font-weight:800;">' + escHtml(item.cn) + '</div>';
+        html += '<div style="font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;">' + escHtml(item.cn);
+        if (q && item._matchScore >= 860) html += '<span class="match-badge">精准</span>';
+        html += '</div>';
         html += '<div style="font-size:19px;font-weight:800;color:var(--sage);margin-top:2px;">' + escHtml(item.thai) + '</div>';
         if (!state.hidePhonetic && item.phonetic) {
           html += '<div style="font-size:13px;color:var(--sub);font-weight:600;margin-top:2px;">' + escHtml(item.phonetic) + '</div>';
@@ -1554,7 +2253,35 @@
       html += '</div>';
     }
 
-    return html;
+    area.innerHTML = html;
+  }
+
+  function bindWordSearchEvents() {
+    var si = document.getElementById("wordSearchInput");
+    if (!si) return;
+    var isComposing = false;
+    var debounceTimer = null;
+
+    function applySearch() {
+      state.search = normText(si.value || "");
+      state.cardIdx = 0;
+      state.selectedTokenIdx = -1;
+      renderWordsContentOnly();
+    }
+
+    si.addEventListener("compositionstart", function () {
+      isComposing = true;
+    });
+    si.addEventListener("compositionend", function () {
+      isComposing = false;
+      if (debounceTimer) clearTimeout(debounceTimer);
+      applySearch();
+    });
+    si.addEventListener("input", function () {
+      if (isComposing) return;
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(applySearch, 90);
+    });
   }
 
   function nextQuiz(autoPlay) {
@@ -1630,7 +2357,6 @@
       }
       html += '</div>';
     } else if (state.pracMode === "build") {
-      // Interactive Sentence Builder ("造句组句")
       if (state.buildPool.length === 0) initBuildDrill(0);
       var drill = SENTENCE_DRILLS[state.buildIdx];
 
@@ -1642,7 +2368,6 @@
       html += '<div style="font-size:21px;font-weight:800;margin:14px 0 4px;text-align:center;">' + escHtml(drill.cn) + '</div>';
       html += '<div style="font-size:12.5px;color:var(--sub);text-align:center;">按正确语序点击下方泰语词块造句（点击已选词块可退回）</div>';
 
-      // Answer Slot
       html += '<div class="answer-slot">';
       if (state.buildChosen.length === 0) {
         html += '<span style="font-size:13px;color:var(--muted);margin:0 auto;">点击下方词块拼出泰语句子...</span>';
@@ -1658,7 +2383,6 @@
       }
       html += '</div>';
 
-      // Shuffled Word Bank
       html += '<div class="bank-pool">';
       for (var b = 0; b < state.buildPool.length; b++) {
         var itemB = state.buildPool[b];
@@ -1690,7 +2414,6 @@
       }
       html += '</div></div>';
     } else {
-      // Flashcard Mode
       var items = getFilteredVocab();
       if (items.length === 0) items = getAllVocab();
       if (state.fcIdx >= items.length) state.fcIdx = 0;
@@ -1731,7 +2454,6 @@
 
   function renderTonesTab() {
     var html = '';
-    // 5 Tones Card (IMG_4666)
     html += '<div class="card">';
     html += '<div style="font-size:17px;font-weight:800;">泰语 5 个声调速听</div>';
     html += '<div style="font-size:12.5px;color:var(--sub);margin:2px 0 12px;">点击任意卡片听声调区别，掌握口语核心韵律</div>';
@@ -1746,7 +2468,6 @@
     }
     html += '</div>';
 
-    // 6 High-frequency Particles Card (IMG_4666)
     html += '<div class="card">';
     html += '<div style="font-size:17px;font-weight:800;">高频口语语气词</div>';
     html += '<div style="font-size:12.5px;color:var(--sub);margin:2px 0 12px;">学会这 6 个尾音，说泰语立刻自然地道</div>';
@@ -1835,7 +2556,6 @@
     for (var i = 0; i < all.length; i++) if (state.mastered[all[i].id]) mCnt++;
 
     var html = '';
-    // Quick Add & Speed Card
     html += '<div class="card">';
     html += '<div class="section-title"><span>我的词库与学习设置</span><span style="font-size:12.5px;color:var(--sub);">已掌握 ' + mCnt + '/' + all.length + '</span></div>';
     html += '<button type="button" class="btn btn-terra" style="width:100%;margin-bottom:12px;" data-action="open-add">+ 添加新词（AI 翻译 + 造句）</button>';
@@ -1864,10 +2584,9 @@
     html += '</select></div>';
     html += '</div>';
 
-    // Cloud Sync & Gemini API Key Card
     html += '<div class="card">';
     html += '<div class="section-title"><span>☁️ 双端云同步 & ✨ AI 密钥</span></div>';
-    html += '<div class="field"><label>Gemini API Key（解锁 AI 定制造句、对话与谐音翻译）</label>';
+    html += '<div class="field"><label>Gemini API Key（解锁 AI 定制造句、对话与中文谐音翻译）</label>';
     html += '<input type="password" id="meGeminiKey" placeholder="AIza..." value="' + escHtml(state.geminiKey) + '"></div>';
     html += '<div class="field"><label>GitHub Token（手机与 iPad 填同一个自动同步）</label>';
     html += '<input type="password" id="meGhToken" placeholder="ghp_..." value="' + escHtml(state.ghToken) + '"></div>';
@@ -1876,7 +2595,6 @@
     html += '<button type="button" class="btn btn-soft btn-sm" data-action="sync-now">立即同步</button>';
     html += '</div></div>';
 
-    // Backup Card
     html += '<div class="card">';
     html += '<div class="section-title"><span>💾 本地 JSON 备份与导出</span></div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">';
@@ -1897,21 +2615,9 @@
 
     if (state.tab === "study") container.innerHTML = renderStudyTab();
     else if (state.tab === "words") {
-      container.innerHTML = renderWordsTab();
-      var si = document.getElementById("wordSearchInput");
-      if (si) {
-        si.oninput = function (e) {
-          state.search = e.target.value;
-          state.cardIdx = 0;
-          var pos = si.selectionStart || state.search.length;
-          renderMain();
-          var si2 = document.getElementById("wordSearchInput");
-          if (si2) {
-            si2.focus();
-            try { si2.setSelectionRange(pos, pos); } catch (err) {}
-          }
-        };
-      }
+      container.innerHTML = renderWordsTabShell();
+      bindWordSearchEvents();
+      renderWordsContentOnly();
     }
     else if (state.tab === "practice") container.innerHTML = renderPracticeTab();
     else if (state.tab === "tones") container.innerHTML = renderTonesTab();
@@ -1945,6 +2651,24 @@
       html += '<option value="' + c.id + '"' + (c.id === 11 ? ' selected' : '') + '>' + escHtml(c.name) + '</option>';
     }
     sel.innerHTML = html;
+
+    var banner = document.getElementById("addModeBanner");
+    if (banner) {
+      if (state.geminiKey && state.geminiKey.trim()) {
+        banner.className = "mode-banner";
+        banner.textContent = "✨ 当前已启用：Gemini AI 高级翻译（自动生成地道口语、中文谐音与定制例句）";
+      } else {
+        banner.className = "mode-banner free";
+        banner.textContent = "🆓 当前为内置免费翻译模式（自动生成泰文与音节注音；在「我的」填免费 Gemini Key 可升级中文谐音）";
+      }
+    }
+
+    var btnEl = document.getElementById("aiTransBtn");
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = "✨ AI翻译";
+    }
+
     document.getElementById("addCn").value = "";
     document.getElementById("addThai").value = "";
     document.getElementById("addPhonetic").value = "";
@@ -1955,19 +2679,21 @@
   }
 
   function closeModals() {
+    _transReqSeq++;
     document.getElementById("addModal").className = "modal-mask";
     document.getElementById("dlgModal").className = "modal-mask";
   }
 
   function saveNewWord(keepOpen) {
-    var cn = (document.getElementById("addCn").value || "").trim();
-    var thai = (document.getElementById("addThai").value || "").trim();
-    var ph = (document.getElementById("addPhonetic").value || "").trim();
-    var tip = (document.getElementById("addTip").value || "").trim();
+    var cn = normText(document.getElementById("addCn").value || "").trim();
+    var thai = normText(document.getElementById("addThai").value || "").trim();
+    var ph = normText(document.getElementById("addPhonetic").value || "").trim();
+    var tip = normText(document.getElementById("addTip").value || "").trim();
     var catId = Number(document.getElementById("addCat").value) || 11;
 
     if (!cn) { showToast("请输入中文词条"); return; }
     if (!thai) { showToast("请先点 AI翻译 或输入泰文"); return; }
+    if (!ph) ph = transliterateThaiToReadable(thai);
 
     var now = Date.now();
     state.customVocab.unshift({
@@ -1993,12 +2719,14 @@
       document.getElementById("addPhonetic").value = "";
       document.getElementById("addTip").value = "";
       document.getElementById("aiTransMsg").textContent = "已保存，继续添加下一条";
-      renderMain();
+      if (state.tab === "words") renderWordsContentOnly();
+      else renderMain();
     } else {
       closeModals();
       state.tab = "words";
       state.catId = catId;
       state.statusFilter = "all";
+      state.search = "";
       state.cardIdx = 0;
       renderMain();
     }
@@ -2128,43 +2856,50 @@
       renderMain();
     } else if (act === "speak") {
       speakThai(el.getAttribute("data-thai"));
+    } else if (act === "clear-search") {
+      state.search = "";
+      state.cardIdx = 0;
+      state.selectedTokenIdx = -1;
+      var si = document.getElementById("wordSearchInput");
+      if (si) { si.value = ""; si.focus(); }
+      renderWordsContentOnly();
     } else if (act === "set-cat") {
       state.catId = Number(el.getAttribute("data-cat")) || 0;
       state.cardIdx = 0;
       state.selectedTokenIdx = -1;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "set-status") {
       state.statusFilter = el.getAttribute("data-status");
       state.cardIdx = 0;
       state.selectedTokenIdx = -1;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "toggle-ph") {
       state.hidePhonetic = !state.hidePhonetic;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "toggle-word-view") {
       state.wordView = (state.wordView === "card") ? "list" : "card";
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "open-word-card") {
       state.cardIdx = Number(el.getAttribute("data-idx")) || 0;
       state.wordView = "card";
       state.selectedTokenIdx = -1;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "prev-word") {
       state.cardIdx--;
       state.selectedTokenIdx = -1;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "next-word") {
       state.cardIdx++;
       state.selectedTokenIdx = -1;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "tap-token") {
       var idx = Number(el.getAttribute("data-idx"));
       state.selectedTokenIdx = (state.selectedTokenIdx === idx) ? -1 : idx;
       speakThai(el.getAttribute("data-thai"));
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "toggle-token-cn") {
       state.showTokenCn = !state.showTokenCn;
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "ai-gen-example") {
       var wid = Number(el.getAttribute("data-id"));
       var all = getAllVocab();
@@ -2181,7 +2916,8 @@
         bumpTodayProgress();
       }
       saveState(true);
-      renderMain();
+      if (state.tab === "words") renderWordsContentOnly();
+      else renderMain();
     } else if (act === "mark-fuzzy" || act === "toggle-fuzzy") {
       var fid = el.getAttribute("data-id");
       if (state.starred[fid]) {
@@ -2191,10 +2927,11 @@
         delete state.mastered[fid];
       }
       saveState(true);
-      renderMain();
+      if (state.tab === "words") renderWordsContentOnly();
+      else renderMain();
     } else if (act === "ask-del") {
       state.confirmDelId = Number(el.getAttribute("data-id"));
-      renderMain();
+      renderWordsContentOnly();
     } else if (act === "confirm-del") {
       var did = Number(el.getAttribute("data-id"));
       var next = [];
@@ -2207,7 +2944,7 @@
       delete state.starred[did];
       state.confirmDelId = null;
       saveState(true);
-      renderMain();
+      renderWordsContentOnly();
       showToast("已删除自定义词");
     } else if (act === "set-prac") {
       state.pracMode = el.getAttribute("data-mode");
