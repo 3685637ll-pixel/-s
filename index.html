@@ -959,7 +959,8 @@
         var syl = initSound + vowelSound + finalSound;
         if (syl) syls.push(syl);
       }
-      outWords.push(syls.length > 0 ? syls.join("-") : word);
+      var joined = syls.length > 0 ? syls.join("-").replace(/^-+|-+$/g, "").replace(/-{2,}/g, "-") : word;
+      outWords.push(joined);
     }
     return outWords.join(" ");
   }
@@ -1324,12 +1325,9 @@
   }
 
   function getWordExample(w) {
-    var vOffset = state.exampleVariantMap[w.id] || 0;
-    if (vOffset === 0) {
-      if (state.customExamples[w.id]) return state.customExamples[w.id];
-      if (BUILTIN_EXAMPLES[w.id]) return BUILTIN_EXAMPLES[w.id];
-    }
-    return buildVariedFallbackSentence(w, vOffset);
+    if (state.customExamples[w.id]) return state.customExamples[w.id];
+    if (BUILTIN_EXAMPLES[w.id]) return BUILTIN_EXAMPLES[w.id];
+    return null;
   }
 
   function escHtml(s) {
@@ -1514,6 +1512,7 @@
     if (st === 400 && /api[_ ]?key/i.test(msg)) return "Gemini API Key 无效（400），请检查是否复制完整或有多余空格";
     if (st === 403) return "API Key 权限不足或当前网络地区受限（403）";
     if (st === 429) return "请求过于频繁或免费额度暂满（429），请稍等几秒重试";
+    if (st === 503) return "Google AI 服务器当前高峰拥堵（503），请 5 秒后重试";
     if (st === 404) return "AI 模型版本暂不可用（404）";
     if (st === 0) return msg || "网络连接失败或超时";
     return "AI 接口异常 (" + st + ")：" + msg.slice(0, 60);
@@ -1524,8 +1523,9 @@
     if (!key) return cb({ status: 401, message: "未填写 Gemini API Key" });
 
     var attempts = [
+      { model: "gemini-2.5-flash-lite", jsonMode: true, noThink: false },
       { model: "gemini-2.5-flash", jsonMode: true, noThink: true },
-      { model: "gemini-2.5-flash", jsonMode: true, noThink: false },
+      { model: "gemini-2.0-flash-lite", jsonMode: true, noThink: false },
       { model: "gemini-2.0-flash", jsonMode: true, noThink: false },
       { model: "gemini-flash-latest", jsonMode: false, noThink: false }
     ];
@@ -1702,9 +1702,9 @@
         }
         var thaiStr = normText(th.join("").trim());
         if (thaiStr && /[\u0E00-\u0E7F]/.test(thaiStr)) {
-          var readablePh = transliterateThaiToReadable(thaiStr);
           var rawRom = rm.join(" ").trim();
-          var combinedPh = readablePh || rawRom;
+          var readablePh = transliterateThaiToReadable(thaiStr);
+          var combinedPh = rawRom || readablePh;
           cb(null, {
             thai: thaiStr,
             phonetic: combinedPh,
@@ -1734,15 +1734,8 @@
   }
 
   function generateAiExampleForWord(w) {
-    // If no Gemini Key, rotate through built-in varied sentence templates immediately!
     if (!state.geminiKey || !state.geminiKey.trim()) {
-      var curVar = state.exampleVariantMap[w.id] || 0;
-      state.exampleVariantMap[w.id] = curVar + 1;
-      state.selectedTokenIdx = -1;
-      renderWordsContentOnly();
-      var nextSent = getWordExample(w);
-      speakThai(nextSent.thai);
-      showToast("已切换新句式（填 Gemini Key 可解锁 AI 无限造句）");
+      showToast("请先在「我的」页面填入免费 Gemini API Key 以启用 AI 造句");
       return;
     }
 
@@ -2180,27 +2173,35 @@
       html += '<div class="example-head">';
       html += '<span>例句造句 · 点击单词听发音</span>';
       html += '<div style="display:flex;gap:6px;">';
-      html += '<button type="button" class="chip-toggle' + (state.showTokenCn ? ' on' : '') + '" style="padding:3px 9px;font-size:11.5px;" data-action="toggle-token-cn">' + (state.showTokenCn ? '隐藏词义' : '逐词释义') + '</button>';
-      html += '<button type="button" class="chip-toggle" style="padding:3px 9px;font-size:11.5px;color:var(--terra);" data-action="ai-gen-example" data-id="' + w.id + '">' + (state.aiExampleLoading ? '造句中...' : (state.geminiKey ? '✨ AI换一句' : '↻ 换一句')) + '</button>';
+      if (ex) {
+        html += '<button type="button" class="chip-toggle' + (state.showTokenCn ? ' on' : '') + '" style="padding:3px 9px;font-size:11.5px;" data-action="toggle-token-cn">' + (state.showTokenCn ? '隐藏词义' : '逐词释义') + '</button>';
+      }
+      html += '<button type="button" class="chip-toggle" style="padding:3px 9px;font-size:11.5px;color:var(--terra);" data-action="ai-gen-example" data-id="' + w.id + '">' + (state.aiExampleLoading ? 'AI 造句中...' : (ex ? '✨ AI换一句' : '✨ AI生成例句')) + '</button>';
       html += '</div></div>';
 
-      html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">';
-      html += '<div class="token-wrap">';
-      for (var tk = 0; tk < ex.tokens.length; tk++) {
-        var tok = ex.tokens[tk];
-        var showMean = state.showTokenCn || (state.selectedTokenIdx === tk);
-        html += '<button type="button" class="token-chip' + (state.selectedTokenIdx === tk ? ' selected' : '') + '" data-action="tap-token" data-idx="' + tk + '" data-thai="' + escHtml(tok.t) + '">';
-        html += '<span class="tk-th">' + escHtml(tok.t) + '</span>';
-        if (!state.hidePhonetic && tok.p) html += '<span class="tk-ph">' + escHtml(tok.p) + '</span>';
-        if (showMean && tok.m) html += '<span class="tk-cn">' + escHtml(tok.m) + '</span>';
-        html += '</button>';
+      if (ex) {
+        html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">';
+        html += '<div class="token-wrap">';
+        for (var tk = 0; tk < ex.tokens.length; tk++) {
+          var tok = ex.tokens[tk];
+          var showMean = state.showTokenCn || (state.selectedTokenIdx === tk);
+          html += '<button type="button" class="token-chip' + (state.selectedTokenIdx === tk ? ' selected' : '') + '" data-action="tap-token" data-idx="' + tk + '" data-thai="' + escHtml(tok.t) + '">';
+          html += '<span class="tk-th">' + escHtml(tok.t) + '</span>';
+          if (!state.hidePhonetic && tok.p) html += '<span class="tk-ph">' + escHtml(tok.p) + '</span>';
+          if (showMean && tok.m) html += '<span class="tk-cn">' + escHtml(tok.m) + '</span>';
+          html += '</button>';
+        }
+        html += '</div>';
+        html += '<button type="button" class="btn btn-sage btn-sm" style="flex-shrink:0;padding:10px;" data-action="speak" data-thai="' + escHtml(ex.thai) + '">🔊</button>';
+        html += '</div>';
+        html += '<div style="font-size:11.5px;color:var(--muted);margin-top:8px;">点击单个泰语词块听读音并查看该词释义</div>';
+        html += '<div class="example-cn">' + escHtml(ex.cn) + '</div>';
+      } else {
+        html += '<div style="text-align:center;padding:12px 6px;color:var(--sub);font-size:13px;">';
+        html += '该词暂未生成例句（为避免生硬套模板出错，已关闭假例句）。<br>';
+        html += '<button type="button" class="btn btn-terra btn-sm" style="margin-top:10px;" data-action="ai-gen-example" data-id="' + w.id + '">' + (state.aiExampleLoading ? 'AI 造句中...' : '✨ 点此用 AI 生成地道曼谷例句') + '</button>';
+        html += '</div>';
       }
-      html += '</div>';
-      html += '<button type="button" class="btn btn-sage btn-sm" style="flex-shrink:0;padding:10px;" data-action="speak" data-thai="' + escHtml(ex.thai) + '">🔊</button>';
-      html += '</div>';
-
-      html += '<div style="font-size:11.5px;color:var(--muted);margin-top:8px;">点击单个泰语词块听读音并查看该词释义</div>';
-      html += '<div class="example-cn">' + escHtml(ex.cn) + '</div>';
       html += '</div>';
 
       // Bottom Learning Actions
